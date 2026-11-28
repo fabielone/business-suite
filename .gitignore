@@ -23,3 +23,6 @@ dist-desktop-demo/
 
 dist-operations/
 __pycache__/
+
+# IDE settings
+.idea/
