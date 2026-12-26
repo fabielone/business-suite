@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 /**
  * Walks the showcase story in the browser demo account: every person, the pipeline, an
@@ -30,9 +31,12 @@ const card = (page: Page, text: string) => page.locator('article').filter({ hasT
 test('the demo account runs the whole showcase end to end', async ({ page }) => {
   // Sign-in screen → demo account.
   await page.goto('/');
+  await expect(page).toHaveTitle('Wezut · Shared workspaces');
+  await expect(page.getByText('Wezut', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Open the demo account' }).click();
   await expect(page.getByRole('heading', { name: 'Brightline Signs', exact: true })).toBeVisible();
   await expect(page.getByText('Demo account.')).toBeVisible();
+  await expect(page.getByText('Wezut', { exact: true })).toBeVisible();
 
   // Sales: a new lead fires the welcome automation; a new deal moves through the pipeline.
   await as(page, 'sales');
@@ -159,4 +163,23 @@ test('the demo account runs the whole showcase end to end', async ({ page }) => 
   await expect(page.getByText('Demo account reset with fresh fictional data.')).toBeVisible();
   await nav(page, 'Pipeline');
   await expect(page.getByText('Showcase lobby sign')).toHaveCount(0);
+});
+
+test('Wezut still exports and previews version 1 workspace backups', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await nav(page, 'Settings');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download workspace backup' }).click();
+  const buffer = await readFile(await (await download).path());
+  expect(JSON.parse(buffer.toString())).toMatchObject({
+    format: 'business-suite-backup',
+    version: 1,
+  });
+  const restore = page.getByLabel('Restore backup as a new workspace');
+  await restore.setInputFiles({
+    name: 'previous-backup.json',
+    mimeType: 'application/json',
+    buffer,
+  });
+  await expect(page.getByRole('dialog')).toContainText('Restore “Brightline Signs”');
 });

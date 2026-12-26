@@ -1,3 +1,4 @@
+import { WezutMark } from '../WezutMark';
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   emptyData,
@@ -729,9 +730,9 @@ export function OperationsApp() {
         <aside>
           <div className="op-wordmark">
             <span className="op-mark">
-              <Icon name="suite" size={16} />
+              <WezutMark />
             </span>
-            Business Suite
+            Wezut
           </div>
           <div>
             <h1>Shared workspaces for work, people and money.</h1>
@@ -988,7 +989,7 @@ export function OperationsApp() {
                     icon="download"
                     onClick={() =>
                       download(
-                        'business-suite-pending-work.json',
+                        'wezut-pending-work.json',
                         JSON.stringify(
                           { user: user?.email, workspace: ws!.name, pending },
                           null,
@@ -1103,9 +1104,9 @@ export function OperationsApp() {
           <aside className="op-sidebar">
             <div className="op-wordmark">
               <span className="op-mark">
-                <Icon name="suite" size={16} />
+                <WezutMark />
               </span>
-              <span>Business Suite</span>
+              <span>Wezut</span>
             </div>
             {workspaceSwitch}
             <nav aria-label="Main navigation">
@@ -1267,7 +1268,7 @@ export function OperationsApp() {
           )}
           {breakpoint !== 'phone' && (
             <footer className="op-footer">
-              <span>Business Suite · {ws?.currency ?? 'Your workspace'}</span>
+              <span>Wezut · {ws?.currency ?? 'Your workspace'}</span>
               <span>
                 {example
                   ? 'Sample data · isolated from shared accounts'

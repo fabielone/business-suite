@@ -40,6 +40,8 @@ async function start(): Promise<void> {
     args: process.argv,
     metadata: JSON.parse(readFileSync(join(__dirname, 'build-info.json'), 'utf8')) as unknown,
   });
+  app.setName(mode === 'demo' ? 'Wezut Demo' : 'Wezut');
+  // Keep existing profiles and their pending work accessible across the rename.
   const defaultProfile = join(app.getPath('appData'), 'Business Suite Desktop', mode);
   const testProfile = !app.isPackaged ? process.env.SUITE_DESKTOP_TEST_PROFILE : undefined;
   if (testProfile && !isAbsolute(testProfile))
@@ -111,7 +113,7 @@ async function start(): Promise<void> {
       ...(process.platform === 'darwin'
         ? [
             {
-              label: mode === 'demo' ? 'Business Suite Demo' : 'Business Suite',
+              label: app.name,
               submenu: [{ role: 'quit' as const }],
             },
           ]
@@ -137,7 +139,7 @@ async function start(): Promise<void> {
       height: 900,
       minWidth: 360,
       minHeight: 600,
-      title: mode === 'demo' ? 'Business Suite Demo' : 'Business Suite',
+      title: mode === 'demo' ? app.name : app.name + ' · Setup',
       show: false,
       backgroundColor: '#f6f5f1',
       autoHideMenuBar: true,
@@ -181,7 +183,7 @@ async function start(): Promise<void> {
 function fail(error: unknown): void {
   console.error('Desktop startup failed:', error);
   dialog.showErrorBox(
-    'Business Suite could not start',
+    'Wezut could not start',
     error instanceof Error ? error.message : 'The desktop application could not be opened.',
   );
   app.exit(1);

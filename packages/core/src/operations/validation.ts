@@ -21,7 +21,7 @@ const dateTime = (v: unknown) => text(v, 40) && Number.isFinite(Date.parse(v as 
 export function validateData(value: unknown): SuiteData {
   ensure(
     value !== null && typeof value === 'object' && !Array.isArray(value),
-    'Backup is not a valid Suite document.',
+    'Backup is not a valid Wezut document.',
   );
   // Documents saved before automations existed lack those collections.
   const d = withAutomationCollections({ ...(value as SuiteData) });

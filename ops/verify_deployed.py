@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the deployed Suite with short-lived fictional users/tenant only.
+"""Verify the deployed Wezut API with short-lived fictional users/tenant only.
 
 This operator command creates two confirmed @example.invalid Auth users without
 sending email, exercises real password login and API persistence, restarts only
@@ -43,7 +43,7 @@ def main():
     require(b.ROOT == root, 'Wrong backend module loaded.')
     c = b.load()
     a = c['apps'][APP]
-    require(a.get('business_api') == APP, 'Suite-specific backend configuration required.')
+    require(a.get('business_api') == APP, 'Wezut-specific backend configuration required.')
     public = b.app_public_url(c, APP) + '/apps/business_suite'
     b.validate_url(public, production=True)
     origin = a['origins'][0]
@@ -109,7 +109,7 @@ def main():
         return rows[0]
 
     def health():
-        result = checked(request('/api/healthz'), 200, 'Suite API health')
+        result = checked(request('/api/healthz'), 200, 'Wezut API health')
         require(result == {'status': 'ok', 'demo': False}, 'Real API must not use demo mode.')
 
     def cleanup_owned_rows():
@@ -169,7 +169,7 @@ COMMIT;""")
 
     try:
         health()
-        checked(request('/auth/v1/health'), 200, 'Suite Auth health')
+        checked(request('/auth/v1/health'), 200, 'Wezut Auth health')
         result = subprocess.run(['curl', '--fail', '--silent', '--show-error', '--max-time', '20',
                                  '-A', 'curl/8.0 BusinessSuite-OperatorVerification',
                                  public + '/api/healthz'], capture_output=True, text=True)
@@ -265,7 +265,7 @@ COMMIT;""")
                 'Preflight CORS header was duplicated or mismatched.')
         allowed_headers = preflight[1].get('Access-Control-Allow-Headers', '').lower()
         require(all(name in allowed_headers for name in ['authorization', 'idempotency-key', 'x-business-id']),
-                'Suite preflight must permit its required headers.')
+                'Wezut preflight must permit its required headers.')
         hostile = api('/workspace', extra={'Origin': 'https://hostile.example.invalid'})
         checked(hostile, 403, 'Hostile browser origin denied')
         require(not hostile[1].get_all('Access-Control-Allow-Origin'), 'Hostile origin received CORS permission.')
@@ -313,7 +313,7 @@ COMMIT;""")
                 break
             except Exception:
                 if time.monotonic() >= deadline:
-                    raise AssertionError('Suite API did not become healthy after its scoped restart.') from None
+                    raise AssertionError('Wezut API did not become healthy after its scoped restart.') from None
                 time.sleep(1)
         after_job = checked(api('/jobs', 'manager'), 200, 'Persisted job after restart')['jobs']
         after_expense = checked(api('/expenses'), 200, 'Persisted expense after restart')['expenses']
@@ -325,7 +325,7 @@ COMMIT;""")
         require(checked(api('/expenses', method='POST', payload=expense_input, key=expense_key),
                         201, 'Expense replay after restart') == expense,
                 'Persisted command receipt no longer returns its original result.')
-        done('only Suite API restarted; records, agreed price and idempotency receipts survived')
+        done('only Wezut API restarted; records, agreed price and idempotency receipts survived')
     except Exception as error:
         # Do not echo HTTP bodies, subprocess stderr, tokens, config or passwords.
         failure = {'phase': phase, 'category': type(error).__name__}

@@ -1,10 +1,14 @@
-# Business Suite design system
+# Wezut design system
 
 Shared visual and interaction rules for every client: browser (`apps/web`, operations mode),
 Windows/macOS desktop (`apps/desktop`, which bundles the web renderer) and Android/iOS
 (`apps/mobile`). The web implementation lives in `apps/web/src/operations/operations.css`
 (CSS custom properties); the native implementation mirrors the same values in
 `apps/mobile/src/theme.ts`. Change a token here first, then in both files.
+
+## Product name
+
+Use **Wezut** and a W mark. Keep the workspace name separate from the product name. The web and desktop apps share the [W mark](apps/web/src/WezutMark.tsx). The [browser icon](apps/web/public/icon.svg) uses the same shape. After changing it, run `node scripts/render-icons.mjs` with Playwright Chromium installed to rebuild the desktop and mobile launcher icons.
 
 ## Direction
 

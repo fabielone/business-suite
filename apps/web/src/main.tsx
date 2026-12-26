@@ -2,11 +2,20 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { OperationsApp } from './operations/OperationsApp';
+import { demoEnabled, desktopBridge } from './platform';
 
 // The operations UI ships its own design system (see /DESIGN.md); the demo stylesheet is only
 // loaded for the fictional local demo and desktop renderer builds.
-if (import.meta.env.MODE === 'operations') document.title = 'Business Suite · Shared workspaces';
-else await import('./styles.css');
+if (import.meta.env.MODE === 'operations') {
+  document.title = 'Wezut · Shared workspaces';
+} else {
+  document.title = demoEnabled()
+    ? desktopBridge()
+      ? 'Wezut Demo'
+      : 'Wezut · Local demo'
+    : 'Wezut · Setup';
+  await import('./styles.css');
+}
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

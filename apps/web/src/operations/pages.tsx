@@ -1738,7 +1738,7 @@ export function Referrals(p: PageProps) {
             </button>
           </div>
           <p className="op-caption">
-            Draft only. Nothing is sent by Business Suite. Review candidate details before sharing.
+            Draft only. Nothing is sent by Wezut. Review candidate details before sharing.
           </p>
           <div className="op-form-grid">
             <label>

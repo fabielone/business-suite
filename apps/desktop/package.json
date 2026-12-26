@@ -2,8 +2,8 @@
   "name": "@suite/desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "Business Suite Windows and macOS desktop client. Local unsigned prototype.",
-  "author": "Business Suite contributors",
+  "description": "Wezut Windows and macOS desktop client. Local unsigned prototype.",
+  "author": "Wezut contributors",
   "type": "commonjs",
   "main": "dist/main.js",
   "scripts": {

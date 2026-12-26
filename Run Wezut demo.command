@@ -1,5 +1,5 @@
 #!/bin/zsh -l
-# Zut CRM demo account: fictional company, every role, stored only in your browser. Ctrl+C to stop.
+# Wezut demo account: fictional company, every role, stored only in your browser. Ctrl+C to stop.
 cd "$(dirname "$0")" || exit 1
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" && nvm use 22 >/dev/null 2>&1
 echo "Node: $(node -v 2>&1)"

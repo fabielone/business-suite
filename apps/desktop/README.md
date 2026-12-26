@@ -1,8 +1,8 @@
-# Business Suite desktop — NOTE-009
+# Wezut desktop — NOTE-009
 
 This is the Windows/macOS desktop client foundation. It packages the existing React interface locally with Electron 45.0.0 and electron-builder 26.18.0. It shares the browser's IndexedDB adapter and the shared offline command engine. It is not the Android/iOS React Native client and does not replace the backend.
 
-The default artifact opens a setup screen. A separately built, clearly named demo artifact uses fictional identities against the explicit local API. Real desktop authentication, secure account provisioning, signed updates and real business data are not supported yet.
+The default **Wezut** app opens a setup screen. The separate **Wezut Demo** app uses fictional identities against the explicit local API. Real desktop authentication, secure account provisioning, signed updates and real business data are not supported yet.
 
 ## Build and launch
 
@@ -68,7 +68,7 @@ Network failures return status 0 and a structured error. Invalid bridge inputs, 
 
 ## Persistent offline data
 
-Default profiles live beneath the platform's application-data directory in Business Suite Desktop/setup or Business Suite Desktop/demo. The corresponding Electron sessions use persist:suite-setup and persist:suite-demo. These profiles are separate from the browser's localhost IndexedDB and from the mobile SQLite files.
+Wezut keeps the original profile paths under the platform's application-data directory so existing offline work remains accessible. The paths are `Business Suite Desktop/setup` and `Business Suite Desktop/demo`. The corresponding Electron sessions use `persist:suite-setup` and `persist:suite-demo`. These profiles are separate from the browser's localhost IndexedDB and from the mobile SQLite files.
 
 Within the demo session, the existing IndexedDB key includes the renderer origin, business and fictional identity. The shared engine also persists owner identity independently of its snapshot. This preserves the same queue, retry, conflict and demo-session rules documented in [the offline contract](../../docs/offline-contract.md). Expense capture and job completion save locally first. Job creation and expense review remain online-only. Saved, synchronized, approved and paid remain different states.
 
@@ -98,4 +98,4 @@ On macOS27.0.1 arm64, the explicit demo produced macOS arm64 DMG/ZIP and a Windo
 
 The NSIS cross-build reached the Windows app but failed launching the downloaded x86_64 macOS `makensis` tool with spawn error -86 on this ARM host. No NSIS installer was produced; no system translation/runtime was installed. The standalone Windows ZIP contains `Business Suite Demo.exe` plus its required files: extract the whole ZIP, not just the executable. Windows launch/install/uninstall has not been tested. The manual `.github/workflows/desktop.yml` defines native Windows packaging/testing but has not run.
 
-From the root, `npm run package:desktop:win:zip:demo` rebuilds the fictional-demo ZIP; omit the final `:demo` for the setup-only variant. See [verification](../../docs/verification.md) for exact limits, dependency findings and checks. The missing product icon is still Electron's default; final branding/license and supported OS matrix remain open.
+From the root, `npm run package:desktop:win:zip:demo` builds the fictional-demo ZIP with `Wezut Demo.exe`. Omit the final `:demo` for the setup-only variant with `Wezut.exe`. See [verification](../../docs/verification.md) for exact limits, dependency findings and checks. The packager converts `build/icon.png` to the platform icon. Windows resource editing applies the Wezut name and icon while signing stays disabled. The supported OS matrix remains open.

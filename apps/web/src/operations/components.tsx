@@ -152,14 +152,6 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
         <path d="m13 7 4 4" />
       </>
     ),
-    suite: (
-      <>
-        <rect x="3" y="3" width="8" height="8" rx="2" />
-        <rect x="13" y="3" width="8" height="8" rx="2" />
-        <rect x="3" y="13" width="8" height="8" rx="2" />
-        <rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" stroke="none" />
-      </>
-    ),
     time: (
       <>
         <circle cx="12" cy="13" r="8" />

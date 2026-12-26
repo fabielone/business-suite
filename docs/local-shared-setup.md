@@ -1,6 +1,6 @@
-# Local shared Business Suite — 2026-10-30
+# Local shared Wezut — 2026-10-30
 
-This profile uses the private `fabielone/backend` generator and the Suite API/client from this repository. It creates only four containers: PostgreSQL, Suite GoTrue Auth, Suite API with its bundled browser app, and Caddy. It does not connect to or change the Mac mini deployment. The new client uses `/v2`; existing `/v1` data and demo/native clients remain separate.
+This profile uses the private `fabielone/backend` generator and the Wezut API/client from this repository. It creates only four containers: PostgreSQL, Wezut GoTrue Auth, Wezut API with its bundled browser app, and Caddy. It does not connect to or change the Mac mini deployment. The new client uses `/v2`; existing `/v1` data and demo/native clients remain separate.
 
 ## Start and stop
 
@@ -22,7 +22,7 @@ python3 -B ops/local_backend.py stop --backend ../backend
 python3 -B ops/local_backend.py backup --backend ../backend
 ```
 
-`stop` retains volumes. `up` backs up an existing Suite database before provisioning/migration; private backups include config, role definitions and a database dump. Keep Docker running and the host awake for other devices. No off-site backup or fresh-host disaster recovery is claimed.
+`stop` retains volumes. `up` backs up an existing Wezut database before provisioning/migration; private backups include config, role definitions and a database dump. Keep Docker running and the host awake for other devices. No off-site backup or fresh-host disaster recovery is claimed.
 
 ## Activate the owner
 
@@ -51,7 +51,7 @@ Follow Apple’s [Mac certificate trust instructions](https://support.apple.com/
 
 - Insignia: people, configurable opportunity stages, conversion to jobs, agreed values, linked costs, expense review, partial collections, grouped/partial reimbursement records and financial corrections.
 - Household: participants/weights, fixed equal or weighted expense shares, monthly contribution targets versus actual contributions, shared-fund and individual balances, settlements, assigned recurring chores. CRM is disabled by default.
-- Referrals: candidates, jobs/links, stages, follow-ups, reusable message templates, saved drafts, clipboard, `.eml` download and email-app drafts. No email is sent by Suite.
+- Referrals: candidates, jobs/links, stages, follow-ups, reusable message templates, saved drafts, clipboard, `.eml` download and email-app drafts. No email is sent by Wezut.
 - Settings: module/plan entitlements, members/roles, invitations/revocation, history, record archiving/restoration, CSV export, validated workspace backups restored as new independent workspaces.
 - Browser offline: opt-in encrypted per-email vault, one workspace at a time, separate device passphrase, persisted pending intent, explicit sync/conflict handling. Approval/payment recording requires the server. Protected local state is locked at sign-out; offline grants are last-known and the server rechecks them.
 
@@ -72,4 +72,4 @@ python3 -B ops/verify_local.py --backend ../backend
 SUITE_LOCAL_E2E=1 npx playwright test --config playwright.operations.config.ts
 ```
 
-Integration checks create unique fictional accounts and remove only their records. The operator verifier briefly restarts only Suite API. Avoid running it during active user work. Neither check sends email.
+Integration checks create unique fictional accounts and remove only their records. The operator verifier briefly restarts only Wezut API. Avoid running it during active user work. Neither check sends email.

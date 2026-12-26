@@ -2,7 +2,7 @@
 
 Copyright (C) 2026 Fabiel ([@fabielone](https://github.com/fabielone)).
 
-Business Suite's original source code, documentation and original project assets
+Wezut's original source code, documentation and original project assets
 are licensed under the **GNU Affero General Public License, version 3 only**
 (`AGPL-3.0-only`), except where a file explicitly identifies different terms.
 The complete, unmodified license is in [LICENSE](LICENSE). The selection is
@@ -49,7 +49,7 @@ automatic control over independent forks, or permit revoking already-granted
 rights from compliant recipients. Do not describe a fork as an official release
 or imply the maintainer endorses it. No trademark license or endorsement is
 offered by this document; this does not restrict truthful attribution or the
-software freedoms granted by LICENSE. The product name is still provisional.
+software freedoms granted by LICENSE.
 
 ## Contributions and future licensing
 

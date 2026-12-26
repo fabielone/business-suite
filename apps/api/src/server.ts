@@ -57,9 +57,7 @@ try {
       void app.close();
     });
   await app.listen({ host: process.env.API_HOST ?? '127.0.0.1', port });
-  console.log(
-    'Business Suite authenticated API listening on port ' + port + '. Demo headers are ignored.',
-  );
+  console.log('Wezut authenticated API listening on port ' + port + '. Demo headers are ignored.');
 } catch (error) {
   await database.close();
   throw error;

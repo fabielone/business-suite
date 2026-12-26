@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "zut-example-mode",
+      "name": "wezut-example-mode",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--workspace", "@suite/web", "--", "--mode", "operations", "--port", "5181"],
       "port": 5181

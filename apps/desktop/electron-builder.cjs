@@ -4,7 +4,8 @@ const { mode } = JSON.parse(readFileSync(join(__dirname, 'dist', 'build-info.jso
 if (mode !== 'setup' && mode !== 'demo') throw new Error('Build the desktop app before packaging.');
 module.exports = {
   appId: mode === 'demo' ? 'org.fabiel.businesssuite.demo' : 'org.fabiel.businesssuite',
-  productName: mode === 'demo' ? 'Business Suite Demo' : 'Business Suite',
+  productName: mode === 'demo' ? 'Wezut Demo' : 'Wezut',
+  icon: 'build/icon.png',
   asar: true,
   files: ['dist/**/*', 'package.json'],
   directories: { output: 'artifacts/' + mode },
@@ -18,7 +19,7 @@ module.exports = {
     notarize: false,
     category: 'public.app-category.business',
   },
-  win: { target: ['nsis'], signAndEditExecutable: false },
+  win: { target: ['nsis'], signExecutable: false },
   nsis: {
     oneClick: false,
     perMachine: false,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Business Suite Docker profile using fabielone/backend's generator.
+"""Independent Wezut Docker profile using fabielone/backend's generator.
 
 Only .local/suite and its path-specific Docker project are used. Never connects
 to a remote Docker host, copies server credentials, or starts a permanent tunnel.
@@ -54,7 +54,7 @@ def profile(root, port, lan_ip, tls_port):
 def validate(config, root):
     expected = 'suite-local-' + hashlib.sha256(str(root).encode()).hexdigest()[:12]
     if config.get('suite_local_profile') != 1 or config.get('mode') != 'local' or config.get('project_name') != expected or set(config.get('apps', {})) != {APP}:
-        raise ValueError('State is not this checkout’s isolated Suite profile; nothing changed.')
+        raise ValueError('State is not this checkout’s isolated Wezut profile; nothing changed.')
     return config
 
 
@@ -65,7 +65,7 @@ def render(b, config):
     env.update(SUITE_AUTH_INTERNAL_URL='http://business_suite-auth:9999', SUITE_SECURE_COOKIES='false')
     env['SUITE_APP_URL'] = (f"https://{config['lan_ip']}:{config['tls_port']}" if config.get('lan_ip') else config['public_url']) + WEB
     caddy = (b.STATE / 'Caddyfile').read_text()
-    # This generated instance has only Suite. Receipts/backup routes enforce their own tighter limits.
+    # This generated instance has only Wezut. Receipts/backup routes enforce their own tighter limits.
     caddy = caddy.replace('max_size 2MB', 'max_size 32MB')
     if config.get('lan_ip'):
         caddy = caddy.replace('  admin off', '  admin off\n  default_sni ' + config['lan_ip'])
@@ -125,7 +125,7 @@ GRANT SELECT,INSERT,UPDATE ON suite_intake_keys TO business_suite_runtime;
 GRANT SELECT,INSERT,UPDATE ON ''' + ','.join(TABLES) + ' TO business_suite_runtime;', APP)
     b.dc('up', '-d', '--wait', '--no-deps', APP + '-business', 'gateway')
     b.dc('restart', 'gateway')
-    print('Local Suite ready:', config['public_url'] + WEB)
+    print('Local Wezut ready:', config['public_url'] + WEB)
     if config.get('lan_ip'):
         print('Wi-Fi address (trust the local certificate first):', f"https://{config['lan_ip']}:{config['tls_port']}" + WEB)
 
@@ -182,10 +182,10 @@ def main():
     if args.command == 'init':
         if b.CONFIG.exists():
             config = validate(b.load(), root)
-            print('Existing Suite profile preserved:', config['public_url'])
+            print('Existing Wezut profile preserved:', config['public_url'])
             return
         if state.exists() and any(state.iterdir()):
-            raise ValueError('Unidentified Suite state exists; inspect before initializing.')
+            raise ValueError('Unidentified Wezut state exists; inspect before initializing.')
         config = profile(root, args.port, args.lan_ip, args.tls_port)
         volume = config['project_name'] + '_db_data'
         exists = subprocess.run(['docker', 'volume', 'inspect', volume], capture_output=True).returncode == 0
@@ -194,7 +194,7 @@ def main():
         state.mkdir(parents=True, mode=0o700)
         b.save(b.CONFIG, json.dumps(config, indent=2) + '\n')
         render(b, config)
-        print('Fresh Suite profile initialized; secrets retained only in', state)
+        print('Fresh Wezut profile initialized; secrets retained only in', state)
         return
     config = validate(b.load(), root)
     if args.command == 'up':
@@ -225,5 +225,5 @@ if __name__ == '__main__':
     try:
         main()
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
-        print('Local Suite setup failed:', error, file=sys.stderr)
+        print('Local Wezut setup failed:', error, file=sys.stderr)
         sys.exit(1)

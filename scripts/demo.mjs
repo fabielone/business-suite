@@ -16,9 +16,7 @@ if (offline) {
 }
 
 // Explicit local fixtures only. Never call this entry point in a deployed service.
-console.log(
-  'Business Suite LOCAL DEMO: fictional data, resets when stopped. No real receipts or payments.',
-);
+console.log('Wezut LOCAL DEMO: fictional data, resets when stopped. No real receipts or payments.');
 const children = [
   spawn('npm', ['run', 'dev:demo', '--workspace', '@suite/api'], {
     stdio: 'inherit',

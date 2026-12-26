@@ -1,6 +1,6 @@
-# Contributing to Business Suite
+# Contributing to Wezut
 
-Business Suite is currently maintained by
+Wezut is currently maintained by
 [Fabiel (@fabielone)](https://github.com/fabielone). Forks, bug reports,
 documentation improvements and pull requests are welcome. The project is an
 early offline-first foundation; production readiness and the complete business
