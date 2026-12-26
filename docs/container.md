@@ -24,7 +24,7 @@ Keep runtime and migration environment files outside source control and iCloud n
 
 | Setting | Meaning |
 |---|---|
-| `DATABASE_URL` | Dedicated restricted runtime login and Business Suite database, using the PostgreSQL service hostname on the private Docker network |
+| `DATABASE_URL` | Dedicated restricted runtime login and Wezut database, using the PostgreSQL service hostname on the private Docker network |
 | `API_HOST` | Image default `0.0.0.0`, necessary to accept requests from the gateway; exposure is controlled by Docker ports/network |
 | `API_PORT` | Image default 4310 |
 | `API_ALLOWED_ORIGINS` | Comma-separated exact browser origins; empty means no cross-origin browser access |
@@ -32,7 +32,7 @@ Keep runtime and migration environment files outside source control and iCloud n
 | `AUTH_AUDIENCE` | Expected token audience |
 | `AUTH_JWKS_URL` **or** `AUTH_JWT_SECRET` | Exactly one verification method; shared secret is server-only and at least 32 bytes; remote JWKS requires HTTPS except explicit loopback development |
 
-The API rejects a database login that is superuser, bypasses RLS, owns public tables, or inherits their owner's privileges. Memberships, enabled modules and grants are loaded from this database after JWT verification. Header-based demo identities never activate in this entry point. Auth identities still need explicit Suite user/membership/grant provisioning; an auth account alone grants no business access.
+The API rejects a database login that is superuser, bypasses RLS, owns public tables, or inherits their owner's privileges. Memberships, enabled modules and grants are loaded from this database after JWT verification. Header-based demo identities never activate in this entry point. Auth identities still need explicit Wezut user/membership/grant provisioning; an auth account alone grants no business access.
 
 ## Explicit migrations
 
@@ -62,7 +62,7 @@ docker run -d --name business-suite-api-check \
 
 Port 4311 is an example and must be checked for availability. A `DATABASE_URL` with `localhost` points inside this container, not to the host's PostgreSQL. Use the existing PostgreSQL service hostname. Do not mount the Docker socket or database volume into the API.
 
-For the deployed shared host, the [generator adapter](../ops/lean-backend/README.md) provides the scoped Compose service and gateway route. It sets the private app environment, existing networks, `restart: unless-stopped`, `read_only: true`, dropped capabilities, `no-new-privileges`, and resource limits. It publishes no host port; the existing gateway owns HTTP ingress. Scope updates to the Suite API/auth services and preserve other applications, volumes, gateway routes and tunnel configuration. The [shared-host handoff](shared-backend.md) distinguishes actual deployment evidence from these generic commands.
+For the deployed shared host, the [generator adapter](../ops/lean-backend/README.md) provides the scoped Compose service and gateway route. It sets the private app environment, existing networks, `restart: unless-stopped`, `read_only: true`, dropped capabilities, `no-new-privileges`, and resource limits. It publishes no host port; the existing gateway owns HTTP ingress. Scope updates to the Wezut API/auth services and preserve other applications, volumes, gateway routes and tunnel configuration. The [shared-host handoff](shared-backend.md) distinguishes actual deployment evidence from these generic commands.
 
 ## Health and operational boundaries
 

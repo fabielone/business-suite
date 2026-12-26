@@ -1,4 +1,4 @@
-# Verification records — through 2026-10-24
+# Verification records
 
 The initial NOTE-007 record below is historical. See the NOTE-008 offline/native section later in this file for the current extension; its evidence supersedes earlier no-offline/no-native assumptions.
 
@@ -158,3 +158,20 @@ Scope and findings: [security review](security-review-2026-11.md). Branch `note-
 | `npm run test:demo`, `npm run test:e2e` | 1 and 8 browser flows passed; the new team-member rule did not break the showcase |
 
 Not run: real-PostgreSQL checks, local or deployed backend verifiers, operations browser suite against a real backend. The new environment settings are not applied to any deployment. The error logging change has no test. Sign-in in the API tests uses a stand-in service, not GoTrue.
+
+## NOTE-026 · Wezut name and icons · 2026-12-26
+
+CR-005 and BS-DEC-001 confirm Wezut as the product name. The private npm root is now `wezut`. Workspace packages, app IDs, the desktop profile path and origin, database names, service routes, authentication context and backup format are unchanged. The legacy Docker adapter and its marker remain byte-for-byte unchanged because installation checks their identity.
+
+| Local check on macOS with Node 26.4.0 | Result |
+|---|---|
+| `npm run check`, `npm run format:check`, `npm test` | Passed all type and formatting checks and 107 workspace tests. |
+| `npm run build`, operations web build, `npm run test:e2e`, `npm run test:offline` | Builds passed. Eight connected browser tests and two offline tests passed, including setup and demo titles, the install manifest, offline reload and replay. |
+| `npm run test:demo` | Two tests passed, including export and restore preview of the existing version 1 backup format. A concurrent build interrupted the initial showcase run. Both isolated reruns passed. |
+| Operations UI | The three-workspace example in `tests/operations/browser.spec.ts` passed against a local Vite preview. Four additional Chromium checks passed at 375 and 1280 px in light and dark mode, including the W mark on sign-in and horizontal overflow checks. Also captured an 820 px tablet view. [Desktop](preview/operations-desktop-light.png) · [Dark](preview/operations-desktop-dark.png) · [Tablet](preview/operations-tablet-money.png) · [Phone](preview/operations-phone-dark-money.png) |
+| Desktop | Setup renderer and desktop demo builds passed. Three Electron tests passed on macOS, including mode-specific names and offline restart. Unsigned x64 macOS and Windows demo directories were packaged locally. Checked the Mac display name, application ID and icon, and the Windows executable name, product metadata and converted icon. |
+| `npm run build:mobile` | Both iOS and Android Expo bundles exported. Verified the 1024 px mobile launcher image has no alpha channel. |
+| `python3 -B ops/test_deploy_shared.py -v` | Seven synthetic deployment-plan tests passed. No services changed. |
+| Requirements | Verified 25 source hashes, local Markdown links and product references in current notes. The export includes the intervening vault reorganization and omits private planning details. |
+
+No production deployment, DNS change, hosted sign-in, live backend verification, OS installer test, Windows runtime test, physical-device test or release signing was part of this check.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise real local PostgreSQL/GoTrue/API with scoped fictional accounts.
 
-Refuses every non-local Suite profile. Removes only this run's known accounts,
+Refuses every non-local Wezut profile. Removes only this run's known accounts,
 workspaces and cookie sessions. Does not touch the owner's invitation/account.
 """
 import argparse

@@ -1,6 +1,6 @@
 # Database boundary and migrations
 
-This schema belongs only to Business Suite. On 2026-10-24, `NOTE-010` provisioned it in the independent `business_suite` database on the existing shared Docker host. The application server still does not create databases, apply migrations or seed identities on startup. [Shared-host operations](../docs/shared-backend.md) describes the explicit operator procedure; [container setup](../docs/container.md) explains the compiled migration command.
+This schema belongs only to Wezut. On 2026-10-24, `NOTE-010` provisioned it in the independent `business_suite` database on the existing shared Docker host. The application server still does not create databases, apply migrations or seed identities on startup. [Shared-host operations](../docs/shared-backend.md) describes the explicit operator procedure; [container setup](../docs/container.md) explains the compiled migration command.
 
 The same SQL migration runs in ephemeral PGlite demo/tests and in real PostgreSQL through the pg adapter. Every command uses one transaction. The migration runner resolves paths from its own file location, records checksums, refuses changed applied migrations, and serializes migration application with a table lock.
 
@@ -21,7 +21,7 @@ The deployed runtime login is `business_suite_runtime`: `NOINHERIT`, no role mem
 
 It also receives `CONNECT` to its own database and a ten-second statement timeout. New migrations need review for any additional grants; do not solve a missing grant by switching the API to the schema owner. The deployed schema belongs to `business_suite_owner`; the migration session assumes that app owner separately from the API account.
 
-On another installation, provision an equivalent distinct runtime login with explicit table grants, configure its URL in the real API environment, and separately map verified auth subjects to `suite_users`, active memberships and explicit grants. The connection user must not own public application tables, inherit their owner role, have `SUPERUSER`, or have `BYPASSRLS`; startup refuses those cases. Do not expose these database credentials to clients. No Suite PostgREST service or route is deployed; legacy unused REST roles receive no Suite table privileges.
+On another installation, provision an equivalent distinct runtime login with explicit table grants, configure its URL in the real API environment, and separately map verified auth subjects to `suite_users`, active memberships and explicit grants. The connection user must not own public application tables, inherit their owner role, have `SUPERUSER`, or have `BYPASSRLS`; startup refuses those cases. Do not expose these database credentials to clients. No Wezut PostgREST service or route is deployed; legacy unused REST roles receive no Wezut table privileges.
 
 RLS checks transaction-local suite.business_id; the API sets it for each transaction and independently verifies active user membership, enabled modules, actions and record scope. These policies are not a replacement for the API checks. Do not expose arbitrary SQL or direct table writes to end users.
 

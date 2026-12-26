@@ -13,5 +13,5 @@ for (const signal of ['SIGINT', 'SIGTERM'])
   });
 await app.listen({ host: '127.0.0.1', port: 4310 });
 console.log(
-  'Business Suite DEMO at http://127.0.0.1:4310 — ephemeral sample data; no real receipts or payments.',
+  'Wezut DEMO at http://127.0.0.1:4310 — ephemeral sample data; no real receipts or payments.',
 );

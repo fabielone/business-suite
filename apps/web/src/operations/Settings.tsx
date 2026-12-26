@@ -126,10 +126,10 @@ export function Settings(
     setBusy(true);
     setError('');
     try {
-      if (file.size > 30 * 1024 * 1024) throw new Error('Choose a Suite backup under 30 MB.');
+      if (file.size > 30 * 1024 * 1024) throw new Error('Choose a Wezut backup under 30 MB.');
       const parsed = JSON.parse(await file.text());
       if (parsed.format !== 'business-suite-backup' || parsed.version !== 1)
-        throw new Error('This is not a supported Business Suite backup.');
+        throw new Error('This is not a supported Wezut backup.');
       const data = validateData(parsed.data);
       if (data.workspaces.length !== 1) throw new Error('Restore one workspace at a time.');
       p.form({

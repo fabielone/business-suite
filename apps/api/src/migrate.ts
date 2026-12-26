@@ -5,7 +5,7 @@ if (!process.env.DATABASE_URL)
 const database = new PostgresDatabase(process.env.DATABASE_URL);
 try {
   await migrate(database);
-  console.log('Business Suite migrations applied. No fixtures or identities were provisioned.');
+  console.log('Wezut migrations applied. No fixtures or identities were provisioned.');
 } finally {
   await database.close();
 }

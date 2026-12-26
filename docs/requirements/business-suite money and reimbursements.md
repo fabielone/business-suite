@@ -1,19 +1,20 @@
 ---
 tags: [business-suite, requirements, finance]
-updated: 2026-10-23
+updated: 2026-12-26
+aliases: ["Wezut money and reimbursements"]
 ---
-# Business Suite money and reimbursements
+# Wezut money and reimbursements
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite requirements](<business-suite requirements.md>) · [business-suite permissions](<business-suite permissions.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut requirements](<business-suite requirements.md>) · [Wezut permissions](<business-suite permissions.md>)
 
-This note specifies business money. It is not a household ledger, payroll system or statutory accounting specification. The confirmed behavior comes from `I1` and the earlier human direction identified in [business-suite sources and agent handoff](<business-suite sources and agent handoff.md>). Entity names and allocation mechanisms below are proposed designs unless explicitly part of `E1`.
+This note specifies business money. It is not a household ledger, payroll system or statutory accounting specification. The confirmed behavior comes from `I1` and the earlier human direction identified in [Wezut sources and agent handoff](<business-suite sources and agent handoff.md>). Entity names and allocation mechanisms below are proposed designs unless explicitly part of `E1`.
 
 ## Separate price cost obligation and payment
 A customer's agreed price answers what they agreed to buy and pay. Estimated cost helps prepare a quote. Actual cost records business consumption or expenditure under a stated reporting basis. An obligation records money owed. A payment records money actually received or paid; an allocation says which obligation it settles. These records must not collapse into a single editable balance.
 
 `BS-MONEY-007` requires actual cost changes to leave agreed selling price unchanged. A changed customer price requires a separate authorized commercial amendment and history. Order acceptance does not itself establish an accounting revenue-recognition event. Work completion is not proof of customer payment. Selecting transfer or cash is not proof that money moved.
 
-Operational money reports should state their basis, period, currency and treatment of pending expenses. A cash report and a job-cost report answer different questions. External professional bookkeeping, fiscal and payroll services remain future requirements; exact systems, posting rules and the statutory authority are unresolved. See [business-suite API and integrations](<business-suite API and integrations.md>).
+Operational money reports should state their basis, period, currency and treatment of pending expenses. A cash report and a job-cost report answer different questions. External professional bookkeeping, fiscal and payroll services remain future requirements; exact systems, posting rules and the statutory authority are unresolved. See [Wezut API and integrations](<business-suite API and integrations.md>).
 
 ## Expense capture and business portion
 The target capture records purchase date, description, business/entity, currency, gross receipt amount when available, business portion, personal portion, payer, payment method, evidence or missing-evidence reason, and optional job/trip allocation. `BS-MONEY-002` excludes the personal portion from business costs and reimbursement eligibility. Minimal arithmetic validation must reject negative components and mismatched totals.
@@ -48,9 +49,9 @@ Refunds, customer credits, supplier credits and cancelled work need explicit cor
 ## Controls before handling real money
 Amounts use exact integer minor units for the first MXN implementation. Check safe integer bounds in JavaScript and storage; never use floating-point arithmetic for monetary totals. Multi-currency, exchange rates and tax representation need later explicit contracts. Store original timestamps and local business dates where required; do not derive payroll or tax treatment from them.
 
-Consequential commands need authorization, expected version, stable idempotency, transactional writes and audit evidence. Reports must not expose customer prices or other workers' reimbursement details to unauthorized users. Real money handling must wait for the relevant tested controls in [business-suite quality and verification](<business-suite quality and verification.md>); the local demo's approval button does not pay anyone.
+Consequential commands need authorization, expected version, stable idempotency, transactional writes and audit evidence. Reports must not expose customer prices or other workers' reimbursement details to unauthorized users. Real money handling must wait for the relevant tested controls in [Wezut quality and verification](<business-suite quality and verification.md>); the local demo's approval button does not pay anyone.
 
 ## Offline money semantics
 The confirmed offline-first requirement changes capture and availability, not financial authority. In NOTE-008 only expense submission is queued; amount/payer validation and review remain server-enforced. Durable local capture, server acceptance, review approval, reimbursement eligibility and actual payment must have different labels. Pending expense intent must not be counted as approved spending or paid reimbursement.
 
-Receipts, mixed purchases, customer collections and grouped reimbursements remain required future workflows with offline designs, not completed capabilities of the generic queue. There is no automatic merging of conflicting money amounts, allocations or approvals. See [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>).
+Receipts, mixed purchases, customer collections and grouped reimbursements remain required future workflows with offline designs, not completed capabilities of the generic queue. There is no automatic merging of conflicting money amounts, allocations or approvals. See [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>).

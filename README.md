@@ -1,13 +1,18 @@
-# Zut CRM
+# Wezut
 
-**Local shared browser release — 2026-10-30:** [set up the isolated Docker profile](docs/local-shared-setup.md) for authenticated Insignia, Household and Referrals workspaces, with Wi-Fi HTTPS, member invitations, operational money tracking, message drafts and encrypted browser offline capture. This new profile does not update the Mac mini deployment. Owner activation and trust on each physical device remain explicit setup steps; native clients and broader ERP scope remain unfinished.
+Wezut brings CRM, work, resources and money into one application. Each business chooses its modules and controls what each person can see and do.
 
+**Try the [demo account](docs/demo-account.md)** with fictional data. On macOS, double-click [Run Wezut demo.command](<Run Wezut demo.command>). Wezut is still in development and is not ready to replace CRM or CocinaCostos for live business data.
 
-One modular application for small business operations: optional CRM, Work, Resources and Money. A business enables what it needs; each person sees and can act on only what their permissions allow. The intended product replaces the separate CRM and CocinaCostos projects. **The client foundation and development backend are implemented; this is not yet a replacement ready for business data.**
+The product was previously called Business Suite and Zut CRM. The repository path, `@suite` packages, `business_suite` backend identifiers and existing storage and backup formats stay the same. No data migration is needed for the rename.
 
-## Development backend
+## Local shared workspaces
 
-On 2026-10-24, `NOTE-010` added Business Suite to the existing Docker host: an independent `business_suite` PostgreSQL database and Auth service, plus the authenticated Fastify API. The API uses a restricted database login; it does not expose Suite tables through PostgREST. Existing app databases and services are preserved.
+The [isolated Docker profile](docs/local-shared-setup.md) supports authenticated Insignia, Household and Referrals workspaces, Wi-Fi HTTPS, invitations, money tracking, message drafts and encrypted offline capture in the browser. Each device requires owner activation and trust setup.
+
+## Historical development backend
+
+On 2026-10-24, `NOTE-010` added the application to the existing Docker host: an independent `business_suite` PostgreSQL database and Auth service, plus the authenticated Fastify API. The API uses a restricted database login; it does not expose Wezut tables through PostgREST. Existing app databases and services are preserved.
 
 - API base: `https://api-dev.fabiel.org/apps/business_suite/api/v1`
 - Auth base: `https://api-dev.fabiel.org/apps/business_suite/auth/v1`
@@ -39,7 +44,7 @@ Canonical product specifications are in the iCloud Obsidian vault:
 
 `/Users/fabiel/Library/Mobile Documents/iCloud~md~obsidian/Documents/obnotes/business-suite/business-suite hub.md`
 
-Initial foundation: `NOTE-007`. Offline/native continuation: `NOTE-008 Offline first and native clients`. Windows/macOS extension: `NOTE-009 Windows and macOS desktop apps`. Shared backend and source publication: `NOTE-010 Deploy Business Suite backend and publish repository`. Requirements distinguish user-confirmed behavior, engineering defaults and open decisions. Snapshot status describes the interview at capture time, not current implementation progress. For handoff from another computer, read the [portable requirements snapshot](docs/requirements/README.md), [implemented source map](docs/source-map.md) and [verification record](docs/verification.md).
+Initial foundation: `NOTE-007`. Offline/native continuation: `NOTE-008 Offline first and native clients`. Windows/macOS extension: `NOTE-009 Windows and macOS desktop apps`. Shared backend and source publication: `NOTE-010`. Wezut naming: `NOTE-026`. Requirements distinguish user-confirmed behavior, engineering defaults and open decisions. Snapshot status describes the interview at capture time, not current implementation progress. For handoff from another computer, read the [portable requirements snapshot](docs/requirements/README.md), [implemented source map](docs/source-map.md) and [verification record](docs/verification.md).
 
 ## Local demo
 
@@ -47,7 +52,7 @@ Initial foundation: `NOTE-007`. Offline/native continuation: `NOTE-008 Offline f
 
 **Data import:** people, companies, pipeline projects and orders can be imported from CSV files with a preview first; see [docs/data-import.md](docs/data-import.md).
 
-**Showcase demo account:** the operations app has a browser-only demo company with every role, a full pipeline, production, money review and a time clock. See [docs/demo-account.md](docs/demo-account.md) (`?demo=1` on port 5181, or `Run Zut CRM demo.command`; `npm run test:demo` walks it end to end).
+**Showcase demo account:** the operations app has a browser-only demo company with every role, a full pipeline, production, money review and a time clock. See [docs/demo-account.md](docs/demo-account.md) (`?demo=1` on port 5181, with `npm run test:demo` for the end-to-end check).
 
 Use Node **22.13+ within Node22**, or a supported newer even release (24.3+ or26+). `.nvmrc` selects22. The host's Node25 is outside Expo58's supported range; checks were also run with Node22.23.4.
 
@@ -106,7 +111,9 @@ This is a modular monolith: one product, one business database boundary, interna
 
 These screenshots contain fictional local-demo data.
 
-![Desktop local demo](docs/preview/desktop.png)
+![Wezut demo workspace](docs/preview/operations-desktop-light.png)
+
+[Dark mode](docs/preview/operations-desktop-dark.png) · [Tablet](docs/preview/operations-tablet-money.png) · [Phone](docs/preview/operations-phone-dark-money.png) · [Work and Money demo](docs/preview/desktop.png)
 
 [Phone overview](docs/preview/phone-overview.png) · [Phone expense form](docs/preview/phone-expense.png) · [Offline queue](docs/preview/offline-phone.png) · [Mac app after offline restart](docs/preview/native-desktop-offline.png)
 
@@ -118,7 +125,7 @@ The full product includes receipts, customer deposits/partial payments and balan
 
 Copyright (C) 2026 Fabiel ([@fabielone](https://github.com/fabielone)).
 
-The [repository is public](https://github.com/fabielone/business-suite). Business Suite is licensed under **GNU AGPL version 3 only**
+The [repository is public](https://github.com/fabielone/business-suite). Wezut is licensed under **GNU AGPL version 3 only**
 (`AGPL-3.0-only`). See [LICENSE](LICENSE) for the complete terms and
 [LICENSING.md](LICENSING.md) for attribution, source-sharing and dependency
 boundaries. This OSI-approved copyleft license permits commercial use and forks;
@@ -132,8 +139,7 @@ merges, roadmap and releases. Forks and pull requests are welcome: read
 [CONTRIBUTING.md](CONTRIBUTING.md). Contributors retain rights to their own work;
 maintainership does not imply control of independent compliant forks.
 
-The product name remains provisional. Local/live backend checks pass; hosted CI
-has a recorded startup failure before jobs run (see [verification](docs/verification.md)).
+Hosted CI has a recorded startup failure before jobs run (see [verification](docs/verification.md)).
 `private: true` in the npm manifests prevents accidental npm publication and is
 independent of GitHub visibility. Source publication is not a production or app
 store release.

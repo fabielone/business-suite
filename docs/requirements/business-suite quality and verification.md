@@ -1,10 +1,11 @@
 ---
 tags: [business-suite, quality, testing]
-updated: 2026-10-24
+updated: 2026-12-26
+aliases: ["Wezut quality and verification"]
 ---
-# Business Suite quality and verification
+# Wezut quality and verification
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite roadmap](<business-suite roadmap.md>) · [business-suite security privacy and operations](<business-suite security privacy and operations.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut roadmap](<business-suite roadmap.md>) · [Wezut security privacy and operations](<business-suite security privacy and operations.md>)
 
 The current canonical execution checklist is in NOTE-009 (Obsidian reference); NOTE-008 preserves its completed offline/mobile checklist; NOTE-007 (Obsidian reference) preserves the completed foundation checklist. This note specifies meaningful verification and evidence levels; it is not a second completion checklist. Final bounded implementation evidence was added by the coordinating agent on 2026-10-23; the broader test catalog below remains future requirements where the feature is absent.
 
@@ -57,7 +58,7 @@ Measure actual operator task completion, errors, duplicate entry, unresolved rev
 ## Final evidence insertion point
 Root should append the dated NOTE-008 report and actual commands, test totals, environment, UI/native checks and remaining blockers here, preserving the NOTE-007 evidence below. Keep failed/unrun checks visible. The source of actual implementation truth is inspected code and executed evidence, not a checkbox inferred from these proposed scenarios.
 
-**Evidence record:** NOTE-007 2026-10-23 Business Suite foundation report (Obsidian reference); [verification.md](/Users/fabiel/Desktop/business-suite/docs/verification.md). Type checks and builds passed; 11 backend tests passed in PGlite including restricted-runtime-role command flows and RLS/context-reset tests; 8 connected Chromium scenarios passed. Screenshots at1440/390 were visually inspected and320px overflow checked. A focused layout rerun passed after copy spacing correction. Real-server missing-auth startup failed closed as expected. No real receipt storage, actual payment, production authentication UX, live PostgreSQL concurrency/restore or deployment is certified by these checks. Browser-test teardown was corrected after the first passing run; final runs exited normally. No hosted CI execution occurred.
+**Evidence record:** NOTE-007 2026-10-23 Business Suite foundation report (Obsidian reference); [verification.md](../../docs/verification.md). Type checks and builds passed; 11 backend tests passed in PGlite including restricted-runtime-role command flows and RLS/context-reset tests; 8 connected Chromium scenarios passed. Screenshots at1440/390 were visually inspected and320px overflow checked. A focused layout rerun passed after copy spacing correction. Real-server missing-auth startup failed closed as expected. No real receipt storage, actual payment, production authentication UX, live PostgreSQL concurrency/restore or deployment is certified by these checks. Browser-test teardown was corrected after the first passing run; final runs exited normally. No hosted CI execution occurred.
 
 ## Offline and native scenario catalog
 These are intended verification gates, not a claim of passing tests. “Initial” means the supported demo slice must be checked; “later” applies before the corresponding full/live capability launches. NOTE-008 owns execution checkboxes.
@@ -108,7 +109,7 @@ Root reports all-workspace type checking and **38 unit/API tests** passing (16 o
 
 macOS demo DMG/ZIP generation passed without signing/notarization. Windows x64 `win-unpacked` generation passed, but **NSIS installer creation failed** (`spawn error -86`, incompatible x86_64 Mach-O `makensis` on this ARM host). No Windows runtime or Windows CI execution occurred. Windows x64 ZIP CRC and PE32+ x86-64 identity are verified. The actual packaged macOS demo `.app` launches without API/web server with `isPackaged=true`, correct local origin/demo mode/no Node globals and empty-offline setup behavior. DMG checksum and both ZIP CRC checks pass. All 8 connected and 2 built-shell offline browser regressions plus formatting/default/demo builds pass. The packaged-shell smoke is separate from the three staged-app runtime tests; neither is a macOS DMG installation walkthrough, Windows runtime or signed release test. Five known high Expo development-toolchain findings remain unresolved release work.
 
-Upgrade/uninstall/recovery, actual Windows runtime, signing/notarization and live identity/local privacy gates remain open. [business-suite roadmap](<business-suite roadmap.md#note-009-desktop-foundation--2026-10-24>) records the evolving final evidence; preserve the older NOTE-007/008 results separately.
+Upgrade/uninstall/recovery, actual Windows runtime, signing/notarization and live identity/local privacy gates remain open. business-suite roadmap before project cleanup (Obsidian reference) records the evolving final evidence; preserve the older NOTE-007/008 results separately.
 
 ## NOTE-010 development backend evidence — 2026-10-24
 Current execution checklist: NOTE-010 Deploy Business Suite backend and publish repository (Obsidian reference). Docker image build, all-workspace types,38 existing unit/API tests and nine new real PostgreSQL verification groups pass. These new tests exercise concurrent connections, replay/version conflicts, runtime privileges, tenant isolation, migration checksums and revocation. Synthetic test resources are removed. Deployed Auth/API/restart/restore and remote CI outcomes are separately recorded in NOTE-010 2026-10-24 Backend deployment and GitHub report (Obsidian reference). No UI/native runtime or production-readiness result is implied.

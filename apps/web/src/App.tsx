@@ -1,3 +1,4 @@
+import { WezutMark } from './WezutMark';
 import { offlineClient } from './offline';
 import { demoEnabled, desktopBridge } from './platform';
 import { statusOf, type LocalState } from '@suite/offline';
@@ -235,12 +236,8 @@ export function App() {
   if (!demoEnabled())
     return (
       <div className="setup-page">
-        <div className="brand-mark" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-        <p className="eyebrow">Business Suite / Setup</p>
+        <WezutMark className="brand-mark" />
+        <p className="eyebrow">Wezut / Setup</p>
         <h1>A foundation for your business.</h1>
         <p>
           This build needs a verified identity connection before it can access business data.
@@ -423,13 +420,9 @@ function DemoApp() {
       <div className="app-shell">
         <aside className="sidebar">
           <div className="brand">
-            <div className="brand-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
+            <WezutMark className="brand-mark" />
             <div>
-              Business Suite<small>Work, together.</small>
+              Wezut<small>Work, together.</small>
             </div>
           </div>
           <div className="workspace-badge">
@@ -751,8 +744,8 @@ function DemoApp() {
                   />
                 )}
                 <footer className="page-footer">
-                  <span>Business Suite · First local slice</span>
-                  <span>English starter copy · Product name provisional</span>
+                  <span>Wezut · Local demo</span>
+                  <span>Fictional data only</span>
                 </footer>
               </>
             )}
@@ -1355,7 +1348,7 @@ function Dialog({
     >
       <div className="dialog-heading">
         <div>
-          <p className="eyebrow">BUSINESS SUITE / LOCAL DEMO</p>
+          <p className="eyebrow">WEZUT / LOCAL DEMO</p>
           <h2 id="dialog-title">{title}</h2>
           <p id="dialog-description">{subtitle}</p>
         </div>

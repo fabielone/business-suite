@@ -1,4 +1,4 @@
-/* Business Suite · Operations UI
+/* Wezut · Operations UI
    Tokens and rules are documented in /DESIGN.md. Components never use raw colours. */
 
 /* ---------- Tokens ---------- */
@@ -1869,7 +1869,7 @@ body:has(> #root > .operations[data-theme='dark']) {
     justify-content: center;
     padding: 2px 0 10px;
   }
-  .op-wordmark > span:last-child,
+  .op-sidebar .op-wordmark > span:last-child,
   .op-sidebar .op-workspace-switch,
   .op-new-workspace span,
   .op-nav-section,

@@ -1,14 +1,14 @@
 # Integrations, webhooks and AI suggestions
 
-**Proposed 2026-11-04. Nothing in this note is implemented.** It records the direction for connecting the Suite to outside tools and for adding AI help, so that later slices do not each invent their own approach. The canonical vault notes still need to be updated once the owner accepts or changes these proposals.
+**Proposed 2026-11-04. Nothing in this note is implemented.** It records the direction for connecting Wezut to outside tools and for adding AI help, so that later slices do not each invent their own approach. The canonical vault notes still need to be updated once the owner accepts or changes these proposals.
 
 ## Decision summary (Proposed)
 
 | ID | Proposal |
 |---|---|
-| INT-P-01 | Business automations stay **in the application** ([automations.ts](../packages/core/src/operations/automations.ts)). No external workflow engine runs Suite rules. |
+| INT-P-01 | Business automations stay **in the application** ([automations.ts](../packages/core/src/operations/automations.ts)). No external workflow engine runs Wezut rules. |
 | INT-P-02 | Outside tools (n8n, Zapier, Make, custom scripts) connect only **at the edge**: signed outbound webhooks, plus scoped inbound keys that issue ordinary commands. |
-| INT-P-03 | The Suite does **not host, bundle or embed n8n**. A workspace may connect its own instance like any other webhook consumer. |
+| INT-P-03 | Wezut does **not host, bundle or embed n8n**. A workspace may connect its own instance like any other webhook consumer. |
 | INT-P-04 | AI never changes records by itself. It creates **proposals** that a member accepts, and accepting runs a normal command with that member's own permissions. |
 | INT-P-05 | AI calls go through the model provider's SDK directly (tool calling), not through LangChain or another agent framework. |
 | INT-P-06 | Webhooks, inbound keys and AI are all **off by default**. Turning any of them on sends workspace data to a third party, so it needs an owner's explicit opt-in. |
@@ -25,7 +25,7 @@ The present engine already has the properties an external engine would have to r
 
 An external engine would sit outside the workspace context, the permission checks and the audit trail, and it would split business logic between two places. The repository rules also ask us to avoid generic workflow engines.
 
-**Licensing.** n8n uses the Sustainable Use License, which is fair-code, not OSI open source. Its FAQ allows n8n as a backend engine only when end users never see or configure workflows. A product where customers build their own automations needs an Enterprise/Embed licence ([n8n licence FAQ](https://docs.n8n.io/n8n-community-license/community-license/license-faq)). Bundling it next to AGPL-3.0 Suite source would cause the same conflict. A workspace connecting its *own* n8n instance to our webhooks raises neither problem.
+**Licensing.** n8n uses the Sustainable Use License, which is fair-code, not OSI open source. Its FAQ allows n8n as a backend engine only when end users never see or configure workflows. A product where customers build their own automations needs an Enterprise/Embed licence ([n8n licence FAQ](https://docs.n8n.io/n8n-community-license/community-license/license-faq)). Bundling it next to AGPL-3.0 Wezut source would cause the same conflict. A workspace connecting its *own* n8n instance to our webhooks raises neither problem.
 
 ## Outbound events (webhooks)
 
@@ -96,13 +96,13 @@ suite_proposals(space_id, id, kind, subject, command jsonb, rationale,
 
 ### Template messages come before AI
 
-The automation action `message.prepare` ("prepare a message from a template", Proposed in the CRM note) should ship first with plain templates and no model. AI drafting can improve it later, and the Suite still works without any AI provider.
+The automation action `message.prepare` ("prepare a message from a template", Proposed in the CRM note) should ship first with plain templates and no model. AI drafting can improve it later, and Wezut still works without any AI provider.
 
 ### Provider integration
 
 - Use the provider SDK's tool calling directly. Tools are generated from the command allowlist's input schemas, and the model's only way to act is to return proposals. One request ends with one set of proposals, and nothing waits or runs in the background.
 - Model choice is configuration, not code (default `claude-sonnet-5-5`). The API key comes from an operator secret. It is never stored in source, fixtures or workspace settings.
-- **No LangChain.** These are short, single-step requests, and the Suite already provides the state, retries, permissions and audit around them. A framework would add dependencies and hide the boundary we most need to review. If a real multi-step agent with human checkpoints is ever needed, reconsider LangGraph then, with evidence.
+- **No LangChain.** These are short, single-step requests, and Wezut already provides the state, retries, permissions and audit around them. A framework would add dependencies and hide the boundary we most need to review. If a real multi-step agent with human checkpoints is ever needed, reconsider LangGraph then, with evidence.
 
 ### Privacy
 

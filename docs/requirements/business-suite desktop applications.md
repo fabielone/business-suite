@@ -1,10 +1,11 @@
 ---
 tags: [business-suite, desktop, offline, architecture, requirements]
-updated: 2026-10-24
+updated: 2026-12-26
+aliases: ["Wezut desktop applications"]
 ---
-# Business Suite desktop applications
+# Wezut desktop applications
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) · [business-suite architecture](<business-suite architecture.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) · [Wezut architecture](<business-suite architecture.md>)
 
 ## Confirmed scope and evidence boundary
 The human explicitly requested **Windows and macOS desktop apps now** on 2026-10-24. Both are current delivery requirements alongside Android, iOS and browser access. Desktop is no longer an unanswered priority or contingent on finishing the web product. Linux desktop is not added by this answer. NOTE-009 (Obsidian reference) owns the current execution checklist.
@@ -22,7 +23,7 @@ Validate allowed scheme/host/path and constrain asset resolution to the packaged
 
 ```mermaid
 flowchart LR
-  Shell[Bundled suite app shell] --> UI[Isolated React renderer]
+  Shell[Bundled Wezut app shell] --> UI[Isolated React renderer]
   UI --> Local[(Persistent IndexedDB profile)]
   UI --> Sync[Shared offline engine]
   Sync --> Bridge[Narrow preload bridge]
@@ -42,7 +43,7 @@ Live/default mode must show setup requirements until real authentication and ser
 ## Persistent local data and application lifecycle
 Use the existing IndexedDB storage adapter and shared offline semantics inside an application-controlled persistent Electron profile. This desktop profile is separate from the browser's origin storage and the mobile SQLite database. Every store still needs environment/business/actor ownership; an OS account or application profile is not a substitute for business authorization.
 
-Electron exposes application user/session-data paths; the default user-data location depends on application identity. A later branding change must preserve or explicitly migrate the profile instead of silently making pending work disappear. The current implementation uses `Business Suite Desktop/setup` or `/demo` beneath the platform application-data directory, with `persist:suite-setup` and `persist:suite-demo` sessions. Browser/mobile stores remain separate. Upgrade/profile-migration policy is not established by these paths. [Electron application paths](https://www.electronjs.org/docs/latest/api/app#appgetpathname)
+Electron exposes application user/session-data paths; the default user-data location depends on application identity. Wezut keeps the original profile paths so users can still reach pending work. The desktop app uses `Business Suite Desktop/setup` or `/demo` beneath the platform application-data directory, with `persist:suite-setup` and `persist:suite-demo` sessions. Browser/mobile stores remain separate. Upgrade/profile-migration policy is not established by these paths. [Electron application paths](https://www.electronjs.org/docs/latest/api/app#appgetpathname)
 
 Saving a supported command must complete its local transaction before “saved on this device.” Confirmed snapshots stay separate from pending intent. Quit, ordinary app restart and package replacement must not clear pending commands. The generation guard still prevents an old queue from replaying into reset ephemeral demo fixtures. To test reconnect success, interrupt transport while retaining the same API generation; test API restart locking separately.
 
@@ -73,13 +74,13 @@ Do not ask users to disable operating-system protections as the product's instal
 ## Verification and evidence handoff
 Record separately: source inspection; static/unit tests; renderer/bridge security tests; packaged artifact produced; application launched; offline/restart/reconnect flow observed; actual OS and architecture; installer/uninstaller behavior; signing/notarization validation; and update/recovery rehearsal. Passing an earlier level does not imply later levels.
 
-[business-suite quality and verification](<business-suite quality and verification.md>) contains desktop scenario IDs. Root should append final paths, artifacts, checks, runtime observations and unrun release checks under [business-suite roadmap](<business-suite roadmap.md#note-009-desktop-foundation--2026-10-24>). Keep NOTE-007/008 reports unchanged as history. The bounded desktop evidence is recorded below; no remote publication, live infrastructure change, legacy migration or production promise is made.
+[Wezut quality and verification](<business-suite quality and verification.md>) contains desktop scenario IDs. Root should append final paths, artifacts, checks, runtime observations and unrun release checks under business-suite roadmap before project cleanup (Obsidian reference). Keep NOTE-007/008 reports unchanged as history. The bounded desktop evidence is recorded below; no remote publication, live infrastructure change, legacy migration or production promise is made.
 
 ## Verified bounded implementation
 On 2026-10-24 root reported all-workspace type checks and **38 aggregate unit/API tests** passing, including eight desktop bridge/security tests. **Three actual Electron runtime tests on macOS 27.0.1 arm64** pass against the staged app with Electron 45.0.0: bundled UI/renderer isolation, persisted offline intents through quit/relaunch and reconnect, and setup refusing demo/API access. The tested two intents retain their IDs/identity/API generation and produce one server effect each. This is tested idempotency, not an exactly-once delivery claim.
 
-The implementation exposes a frozen `suiteDesktop` object with only `platform`, `mode` and `request`. The main process verifies its exact window/main frame and `suite://app/` document, allowing same-document hashes such as the repaired skip link. It accepts only bounded supported request fields/routes, connects directly to `127.0.0.1:4310/v1`, rejects redirects, and uses a ten-second deadline plus 64 KiB input/response limits. Setup denies bridge API requests even when launched with `--demo`. The renderer has no Node globals and registers no browser shell service worker because assets are already bundled. Source map and exact constraints: [desktop README](/Users/fabiel/Desktop/business-suite/apps/desktop/README.md).
+The implementation exposes a frozen `suiteDesktop` object with only `platform`, `mode` and `request`. The main process verifies its exact window/main frame and `suite://app/` document, allowing same-document hashes such as the repaired skip link. It accepts only bounded supported request fields/routes, connects directly to `127.0.0.1:4310/v1`, rejects redirects, and uses a ten-second deadline plus 64 KiB input/response limits. Setup denies bridge API requests even when launched with `--demo`. The renderer has no Node globals and registers no browser shell service worker because assets are already bundled. Source map and exact constraints: [desktop README](../../apps/desktop/README.md).
 
 The persistent app profile passed ordinary macOS quit/relaunch testing; abrupt power loss, updates, uninstall and live-data recovery are not thereby verified. Desktop live auth, encryption/retention and account lifecycle remain incomplete. Only fictional demo data is supported.
 
-**Artifacts:** demo arm64 macOS DMG/ZIP are built, unsigned and not notarized. The Windows x64 app is packaged in `win-unpacked`; Windows x64 ZIP is built with CRC verified, and its executable is PE32+ x86-64. NSIS installer creation failed with `spawn error -86` because bundled x86_64 Mach-O `makensis` cannot execute on the ARM build host as configured. No Rosetta/system install was added. A Windows target/manual CI workflow exists but has not run; no Windows installation/runtime result is claimed. The actual packaged Mac demo `.app` launches without an API/web server and reports `isPackaged=true`, `suite://app/`, demo mode and no Node globals, showing the correct connect-once empty-offline state. This is a packaged-shell smoke test, not an installed DMG walkthrough. The DMG checksum and both ZIP CRC checks pass. All 8 connected plus 2 built-shell offline browser regressions, format check and default/demo builds pass. Five known high Expo development-toolchain findings remain release work. [business-suite roadmap](<business-suite roadmap.md#note-009-desktop-foundation--2026-10-24>) is the canonical evidence summary.
+**Artifacts:** demo arm64 macOS DMG/ZIP are built, unsigned and not notarized. The Windows x64 app is packaged in `win-unpacked`; Windows x64 ZIP is built with CRC verified, and its executable is PE32+ x86-64. NSIS installer creation failed with `spawn error -86` because bundled x86_64 Mach-O `makensis` cannot execute on the ARM build host as configured. No Rosetta/system install was added. A Windows target/manual CI workflow exists but has not run; no Windows installation/runtime result is claimed. The actual packaged Mac demo `.app` launches without an API/web server and reports `isPackaged=true`, `suite://app/`, demo mode and no Node globals, showing the correct connect-once empty-offline state. This is a packaged-shell smoke test, not an installed DMG walkthrough. The DMG checksum and both ZIP CRC checks pass. All 8 connected plus 2 built-shell offline browser regressions, format check and default/demo builds pass. Five known high Expo development-toolchain findings remain release work. business-suite roadmap before project cleanup (Obsidian reference) is the canonical evidence summary.

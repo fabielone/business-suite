@@ -12,7 +12,7 @@ npm run dev --workspace @suite/web -- --mode operations --port 5181
 ```
 
 Open `http://localhost:5181/?demo=1`, or open `http://localhost:5181` and choose **Open the demo
-account** on the sign-in screen. On a Mac, double-click `Run Zut CRM demo.command`.
+account** on the sign-in screen. On a Mac, double-click `Run Wezut demo.command`.
 
 **Reset demo** (top bar) replaces everything with fresh data dated today. Do this before each
 showcase: the running shifts in the samples start a couple of hours before the data is created.

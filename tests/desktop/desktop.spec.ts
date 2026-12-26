@@ -129,6 +129,8 @@ test('sandboxed desktop renderer exposes only the narrow bridge and blocks navig
 }, info) => {
   const { app, page } = await launch(await temporaryDirectory());
   await ready(page);
+  expect(await app.evaluate(({ app }) => app.name)).toBe('Wezut Demo');
+  await expect(page).toHaveTitle('Wezut Demo');
   const preferences = await app.evaluate(({ BrowserWindow, app }) => {
     const preferences = BrowserWindow.getAllWindows()[0]!.webContents.getLastWebPreferences();
     return {
@@ -235,7 +237,9 @@ test('setup artifact refuses business requests even when launched with --demo', 
 }, info) => {
   const fixture = await appFixture('setup');
   const before = (await (await request.get(`${api}/__test/traffic`)).json()).traffic.length;
-  const { page } = await launch(await temporaryDirectory(), fixture);
+  const { app, page } = await launch(await temporaryDirectory(), fixture);
+  expect(await app.evaluate(({ app }) => app.name)).toBe('Wezut');
+  await expect(page).toHaveTitle('Wezut · Setup');
   await expect(
     page.getByRole('heading', { name: 'A foundation for your business.' }),
   ).toBeVisible();

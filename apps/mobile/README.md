@@ -1,4 +1,4 @@
-# Native preview
+# Wezut Preview for Android and iOS
 
 Expo / React Native client for the same `@suite/offline` engine used by the web app. This is a fictional, simulator-only development preview. Real mode shows setup requirements; it does not connect or pretend to sign in.
 
@@ -30,6 +30,7 @@ The CLI requires a compatible Expo Go installation or development client on the 
 
 ## Local data and synchronization
 
+- Wezut Preview keeps the Expo slug `business-suite-preview`, the iOS and Android app identifier `local.businesssuite.preview` and the existing SQLite file names to preserve installed demo data.
 - Work, Money and Sync tabs share one app. Manager/Worker switches are visibly fictional and are not an authentication mechanism.
 - An SQLite file is scoped to the fixed API, business and user. The shared engine stores ownership and the demo server session. Changing demo sessions with outstanding entries locks replay; an explicit, warned reset is required to remove old local entries.
 - SQLite uses WAL and full synchronous writes. Each change reads and writes within an exclusive transaction; the save promise resolves after commit. A serialized connection protects overlapping operations in this JS process.

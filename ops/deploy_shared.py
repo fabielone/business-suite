@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scoped Business Suite deployment onto an existing, backed-up lean-backend host.
+"""Scoped Wezut deployment onto an existing, backed-up lean-backend host.
 
 Requires the reviewed ops/lean-backend adapter. Never initializes the host,
 rotates existing credentials, starts peer apps, or seeds business data.
@@ -97,12 +97,12 @@ def configure_backend(b, config, peers):
         if not starts:
             return text
         if len(starts) != 1:
-            raise ValueError('Unexpected Suite gateway structure; inspect before publishing.')
+            raise ValueError('Unexpected Wezut gateway structure; inspect before publishing.')
         start = starts[0]
         end = next((index for index in range(start + 1, len(lines))
                     if lines[index].rstrip() == '  }'), None)
         if end is None:
-            raise ValueError('Unclosed Suite gateway route; nothing published.')
+            raise ValueError('Unclosed Wezut gateway route; nothing published.')
         return ''.join(lines[:start] + lines[end + 1:])
     if without_suite_routes(before[caddy_path].decode()) != without_suite_routes(rendered[caddy_path]):
         raise ValueError('Peer/shared gateway routes changed; nothing published.')
@@ -200,18 +200,18 @@ def main():
         else:
             a = c['apps'][APP]
             if a.get('public_url') != args.public_url.rstrip('/') or a.get('business_api') != APP:
-                raise ValueError('Existing Suite endpoint/module differs; explicit migration review required.')
+                raise ValueError('Existing Wezut endpoint/module differs; explicit migration review required.')
             a['suite_image'] = args.image
         suite_service(APP, c['apps'][APP], {}, args.public_url.rstrip('/'))
         configure_backend(b, c, peers)
-        print('Suite configuration added; peer definitions preserved; no containers changed.')
+        print('Wezut configuration added; peer definitions preserved; no containers changed.')
         return
     if APP not in c['apps']:
         raise ValueError('Run configure first.')
     a = c['apps'][APP]
     suite_service(APP, a, {}, b.app_public_url(c, APP))
     if a['suite_image'] != args.image:
-        raise ValueError('Requested image differs from configured Suite image.')
+        raise ValueError('Requested image differs from configured Wezut image.')
     if args.phase == 'database':
         b.provision(c, APP)
         role = b.sql(f"SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='{RUNTIME}');", capture=True)
@@ -240,14 +240,14 @@ GRANT SELECT ON suite_schema_migrations,suite_users,businesses,memberships,membe
 GRANT SELECT,INSERT,UPDATE ON jobs,expenses,command_receipts TO {RUNTIME};
 GRANT SELECT,INSERT ON job_assignments TO {RUNTIME};
 GRANT INSERT ON audit_events TO {RUNTIME};''', APP)
-        print('Suite database/Auth/migrations/runtime grants ready. No business records or accounts seeded.')
+        print('Wezut database/Auth/migrations/runtime grants ready. No business records or accounts seeded.')
         return
     # Validate the newly generated file using a fresh mount before replacing the gateway process.
     b.run(['docker', 'run', '--rm', '--network', 'none', '-v', str(b.STATE / 'Caddyfile') + ':/etc/caddy/Caddyfile:ro',
            '--entrypoint', 'caddy', b.IMAGES['caddy'], 'validate', '--config', '/etc/caddy/Caddyfile'])
     b.dc('up', '-d', '--wait', '--no-deps', APP + '-business')
     b.dc('restart', 'gateway')
-    print('Suite API started; only shared gateway restarted to load the additional route.')
+    print('Wezut API started; only shared gateway restarted to load the additional route.')
 
 
 if __name__ == '__main__':

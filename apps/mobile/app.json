@@ -1,6 +1,7 @@
 {
   "expo": {
-    "name": "Business Suite Preview",
+    "name": "Wezut Preview",
+    "icon": "./assets/icon.png",
     "slug": "business-suite-preview",
     "version": "0.1.0",
     "orientation": "portrait",

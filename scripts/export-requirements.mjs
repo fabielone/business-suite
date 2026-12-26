@@ -25,10 +25,16 @@ const manifest = {
 };
 for (const file of files) {
   const original = await readFile(resolve(directory, file), 'utf8');
-  const converted = original.replace(
+  // The public snapshot omits internal planning details. Hash the original for provenance.
+  const portable = original
+    .replace(/<!-- vault-only -->.*?<!-- \/vault-only -->/gs, '')
+    .replace(/\]\(\/Users\/[^)\n]+?\/business-suite(?=\/|\))/g, '](../..');
+  if (portable.includes('vault-only')) throw new Error('Unpaired vault-only marker in ' + file);
+  const converted = portable.replace(
     /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
     (_, destination, label) => {
-      const [path, anchor] = destination.split('#');
+      // Obsidian escapes the alias separator in table cells, e.g. [[business-suite hub\|Wezut]].
+      const [path, anchor] = destination.replace(/\\$/, '').split('#');
       const stem = basename(path);
       if (!stems.has(stem)) return `${label ?? destination} (Obsidian reference)`;
       const fragment = anchor
@@ -47,6 +53,6 @@ for (const file of files) {
 await writeFile(new URL('snapshot.json', target), JSON.stringify(manifest, null, 2) + '\n');
 await writeFile(
   new URL('README.md', target),
-  "# Portable requirements snapshot\n\nRead [the project hub](<business-suite hub.md>). These notes were exported from the user's canonical Obsidian project folder. Edit the canonical source and re-export; do not maintain conflicting requirements here. `snapshot.json` records export time and source hashes. Outside-vault references are identified as Obsidian references. Implementation evidence is separately recorded in `../verification.md` and repository source.\n",
+  "# Wezut requirements snapshot\n\nRead [the Wezut hub](<business-suite hub.md>). These notes were exported from the user's canonical Obsidian project folder. Edit the canonical source and re-export; do not maintain conflicting requirements here. `snapshot.json` records export time and source hashes. The export omits sections marked `vault-only` and labels links to other parts of the vault as Obsidian references. Stable filenames preserve existing links. Implementation evidence is separately recorded in `../verification.md` and repository source.\n",
 );
 console.log(`Exported ${files.length} project notes to docs/requirements.`);

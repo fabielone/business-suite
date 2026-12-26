@@ -1,17 +1,18 @@
 ---
 tags: [business-suite, licensing, open-source, contributions]
-updated: 2026-10-24
+updated: 2026-12-26
+aliases: ["Wezut open source and contributions"]
 ---
-# Business Suite open source and contributions
+# Wezut open source and contributions
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite requirements](<business-suite requirements.md>) · [business-suite open decisions](<business-suite open decisions.md>) · [business-suite sources and agent handoff](<business-suite sources and agent handoff.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut requirements](<business-suite requirements.md>) · [Wezut open decisions](<business-suite open decisions.md>) · [Wezut sources and agent handoff](<business-suite sources and agent handoff.md>)
 
 ## Decision and publication status
 **BS-DEC-002 — selected policy, 2026-10-24.** The human explicitly requests that [fabielone/business-suite](https://github.com/fabielone/business-suite) become public, with an appropriate open-source license, credit, forks and pull requests, while retaining control over the official project. The human identifies this as their personally owned project, maintained solo for now and open to contributors. NOTE-011 License and publicly release Business Suite (Obsidian reference) records authorization, repository review and release evidence.
 
 **AGPL-3.0-only** is the selected license for original project work. It is GNU Affero General Public License version 3 only, without an automatic option to adopt later versions. The original-work copyright notice is **Copyright (C) 2026 Fabiel (@fabielone)**. It does not claim ownership of third-party components or future contributors' independent work.
 
-**Publication checkpoint — verified 2026-10-24:** license installation and source/history review are complete. Commit `7d03d4f` was pushed; GitHub reports PUBLIC and recognizes GNU AGPLv3, independently confirmed through its unauthenticated API. All seven original-work manifests use `AGPL-3.0-only`. NOTE-011 records evidence and the final documentation checkpoint. The initial private upload recorded by NOTE-010 remains historical. A public source repository is distinct from a supported binary release or a production-ready service; current application and deployment limitations remain in [business-suite roadmap](<business-suite roadmap.md>).
+**Publication checkpoint — verified 2026-10-24:** license installation and source/history review are complete. Commit `7d03d4f` was pushed; GitHub reports PUBLIC and recognizes GNU AGPLv3, independently confirmed through its unauthenticated API. All seven original-work manifests use `AGPL-3.0-only`. NOTE-011 records evidence and the final documentation checkpoint. The initial private upload recorded by NOTE-010 remains historical. A public source repository is distinct from a supported binary release or a production-ready service; current application and deployment limitations remain in [Wezut roadmap](<business-suite roadmap.md>).
 
 ## Why this policy fits
 This is a networked business application with installable clients. Strong copyleft supports the human's preference that others can improve and fork the software while preserving access to corresponding source when the license requires it. AGPL adds a source-offer requirement for users interacting remotely with a modified version over a network. Commercial use and independent forks remain allowed; a license that forbids those generally would not provide the same open-source freedoms.
@@ -24,7 +25,7 @@ The standard license text in repository `LICENSE` is authoritative. Repository `
 | Can someone fork, modify or host the project? | Yes, including commercial use, subject to the applicable AGPL requirements and preserved third-party terms. A compliant independent fork does not need the official maintainer's permission for each change. |
 | Must everyone send changes upstream? | No. Required source availability under the license is different from a mandatory pull request to this repository. |
 | How is credit retained? | Preserve applicable copyright and license notices and comply with the license's notice requirements. Do not add an invented mandatory promotional badge or promise that credit must appear in every screen. |
-| Can a fork imply official endorsement? | No permission to misrepresent a fork as an official release or to imply Fabiel's endorsement is granted. Final branding remains a separate open decision; this policy does not assert a registered trademark. |
+| Can a fork imply official endorsement? | No permission to misrepresent a fork as an official release or to imply Fabiel's endorsement is granted. Wezut is the official product name. This policy makes no claim of trademark registration. |
 | Who owns incoming contributions? | Contributors retain their copyright; original incoming contributions are accepted under AGPL-3.0-only. No copyright-assignment CLA is established by this policy. |
 | Can Fabiel offer another license later? | Fabiel can separately license work they own. Relicensing work owned by others requires the necessary rights or permission; accepting a pull request does not transfer those rights automatically. |
 

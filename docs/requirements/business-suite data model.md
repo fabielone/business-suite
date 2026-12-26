@@ -1,12 +1,13 @@
 ---
 tags: [business-suite, architecture, data]
-updated: 2026-11-13
+updated: 2026-12-26
+aliases: ["Wezut data model"]
 ---
-# Business Suite data model
+# Wezut data model
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite modules and workflows](<business-suite modules and workflows.md>) · [business-suite architecture](<business-suite architecture.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut modules and workflows](<business-suite modules and workflows.md>) · [Wezut architecture](<business-suite architecture.md>)
 
-This is a target conceptual dictionary plus the bounded `E1` interface, not a claim that all tables exist. Implementation evidence belongs in [business-suite roadmap](<business-suite roadmap.md>) and the task report. Inspect actual migrations before naming a field or constraint as implemented.
+This is a target conceptual dictionary plus the bounded `E1` interface, not a claim that all tables exist. Implementation evidence belongs in [Wezut roadmap](<business-suite roadmap.md>) and the task report. Inspect actual migrations before naming a field or constraint as implemented.
 
 ## Context and identity
 A tenant or business account is an isolation boundary. A legal entity owns legally meaningful obligations/books. A site is an operating location. A role workspace is a navigation view, not an access boundary. Defaulting a tiny operator to one business/entity/site can keep onboarding simple without equating the concepts.
@@ -69,18 +70,18 @@ A narrow work-unit header can have typed extensions for installation detail, pro
 Application validation explains failures; SQL constraints defend invariant violations through other paths. Row-level security is defense in depth and must be tested with restricted runtime roles, including privileged-role bypass risks. Neither feature is verified merely by appearing in a proposed model.
 
 ## Dictionary evolution
-Every migration should link its affected requirement/decision, data backfill, verification and rollback or forward-repair plan. Record old/new field meaning and unit changes. Do not infer production schema from screenshots or silently reinterpret historical minor units. New agents should consult [business-suite sources and agent handoff](<business-suite sources and agent handoff.md>) before importing legacy IDs or interpreting a demo table as the final domain.
+Every migration should link its affected requirement/decision, data backfill, verification and rollback or forward-repair plan. Record old/new field meaning and unit changes. Do not infer production schema from screenshots or silently reinterpret historical minor units. New agents should consult [Wezut sources and agent handoff](<business-suite sources and agent handoff.md>) before importing legacy IDs or interpreting a demo table as the final domain.
 
 
 ### Actual migration subset — 2026-10-23
 Source `db/migrations/001_work_money.sql` creates `suite_users`, `businesses`, `memberships`, `business_modules`, `membership_grants`, `jobs`, `job_assignments`, `expenses`, `command_receipts`, and `audit_events`; migration runner also manages `suite_schema_migrations`. Tenant tables use `business_id` constraints/policies. Jobs and expenses use integer minor amounts, versions and explicit states; audit writes are immutable through the runtime path. Actual API expense projections additionally include nullable `reviewReason`; workspace may include an authorized active-member roster.
 
-These tables implement only the bounded slice. The conceptual commercial, party, payment, reimbursement, inventory, time/trip and evidence objects above remain proposed/pending. Database and API source/evidence: [business-suite roadmap](<business-suite roadmap.md#actual-implementation-evidence>), [db/README.md](/Users/fabiel/Desktop/business-suite/db/README.md) and NOTE-007 2026-10-23 Business Suite foundation report (Obsidian reference).
+These tables implement only the bounded slice. The conceptual commercial, party, payment, reimbursement, inventory, time/trip and evidence objects above remain proposed/pending. Database and API source/evidence: business-suite roadmap before project cleanup (Obsidian reference), [db/README.md](../../db/README.md) and NOTE-007 2026-10-23 Business Suite foundation report (Obsidian reference).
 
 ## Local persistence added by NOTE-008
 Offline-first native/browser delivery introduces a **local read snapshot and pending command store**, not a second authoritative order/payment database. The target local scope includes environment/API origin, business, actor and device/install context. Adapter storage must isolate these dimensions and prevent replay under another identity.
 
-The inspected shared client has `Snapshot{workspace,jobs,expenses,fetchedAt}` and `LocalState{schemaVersion:1,snapshot,commands,blockedReason,lastSyncAt}`. Commands contain stable `id`, typed kind (`expense.submit|job.close`), path/body, local creation time, `queued|conflict|rejected` status and optional message. The command key becomes the server idempotency key. Job close retains the observed server version; expense payer is still server-derived. Full exact types and their evidence level are in [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>).
+The inspected shared client has `Snapshot{workspace,jobs,expenses,fetchedAt}` and `LocalState{schemaVersion:1,snapshot,commands,blockedReason,lastSyncAt}`. Commands contain stable `id`, typed kind (`expense.submit|job.close`), path/body, local creation time, `queued|conflict|rejected` status and optional message. The command key becomes the server idempotency key. Job close retains the observed server version; expense payer is still server-derived. Full exact types and their evidence level are in [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>).
 
 Proposed constraints: atomic local enqueue before send; serialized local updates; schema migration without dropping pending work; no tokens in payloads; confirmed snapshot separate from unsent intent; acknowledgement/result merge plus queue removal atomic. A local row is not a submitted/approved/paid server expense. Device capture time cannot establish authoritative ordering or accounting recognition.
 
@@ -91,7 +92,7 @@ NOTE-009 adds Windows/macOS clients using the shared confirmed-snapshot/pending-
 
 Profile identity, environment and tenant/actor scope must remain stable and explicit. Keep application assets/executable separate from the mutable profile. A package update, product rename or signing/distribution change must not accidentally select a blank profile and strand pending work. An explicit profile migration needs source/target identity, supported schema, atomic/recoverable transfer and verification of queued command IDs/versions. Never merge two account queues because their customers have the same name.
 
-Record schema version and last synchronization; preserve confirmed amounts and pending intent separately. No desktop installation/uninstall routine should silently clear unsynced records. The implementation documents separate `Business Suite Desktop/setup` and `/demo` profile roots under platform application data, with persistent Electron sessions. Installer/uninstaller retention behavior, encryption/backup and profile-migration recovery remain unverified; see BS-DEC-029/030/031 and [business-suite desktop applications](<business-suite desktop applications.md>).
+Record schema version and last synchronization; preserve confirmed amounts and pending intent separately. No desktop installation/uninstall routine should silently clear unsynced records. The implementation documents separate `Business Suite Desktop/setup` and `/demo` profile roots under platform application data, with persistent Electron sessions. Installer/uninstaller retention behavior, encryption/backup and profile-migration recovery remain unverified; see BS-DEC-029/030/031 and [Wezut desktop applications](<business-suite desktop applications.md>).
 
 ## Teams and business hours — 2026-11-03
 From NOTE-016 (Obsidian reference), stored in workspace settings (no migration): `Workspace.teams[]` (`id`, `name`, `memberIds`, `leadIds` ⊆ members, `alert {amount, unit: hours|days}`, `archived`) and `Workspace.businessHours` (`timeZone`, `days`, `start`, `end`). Members are member contacts. Optional new Task fields: `teamId`, `queuedAt`, `claimedAt`, `alerts`, `lastAlertAt`, `completedBy`, `completedAt`, `history[]` (who held it, at most 50 entries). Older tasks without them are unchanged. A team with open tasks cannot be archived.

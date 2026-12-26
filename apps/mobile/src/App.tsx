@@ -192,9 +192,9 @@ function SetupScreen() {
     <ScrollView contentContainerStyle={s.setup}>
       <View style={s.brandRow}>
         <View style={s.brandMark}>
-          <Text style={s.brandMarkText}>B</Text>
+          <Text style={s.brandMarkText}>W</Text>
         </View>
-        <Text style={s.brandName}>Business Suite</Text>
+        <Text style={s.brandName}>Wezut</Text>
       </View>
       <Text style={s.setupTitle}>Setup required</Text>
       <Text style={s.body}>
@@ -430,7 +430,7 @@ function DemoApp({
       </View>
       <View style={s.header}>
         <View style={s.headerTitle}>
-          <Text style={s.product}>Business Suite</Text>
+          <Text style={s.product}>Wezut</Text>
           <Text style={s.screenTitle}>
             {tab === 'work' ? 'Work' : tab === 'money' ? 'Money' : 'Device sync'}
           </Text>

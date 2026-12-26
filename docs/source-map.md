@@ -25,6 +25,10 @@ This map covers NOTE-007, NOTE-008 and NOTE-009 local foundations. It does not r
 | UI verification | `tests/e2e/work-money.spec.ts`, `playwright.config.ts` | Connected desktop/mobile workflows, response-loss retry, conflicts, revocation, setup gate |
 | Offline verification | `packages/offline/test`, `tests/offline`, `playwright.offline.config.ts` | Queue failure cases and real browser offline reload/reconnect tests; native runtime separate |
 
+## Wezut product name
+
+[Web titles](../apps/web/src/main.tsx), the [install manifest](../apps/web/public/manifest.webmanifest), [desktop packaging](../apps/desktop/electron-builder.cjs) and [mobile app configuration](../apps/mobile/app.json) set the names users see. The [icon renderer](../scripts/render-icons.mjs) generates desktop and mobile PNGs from the browser icon. The [Mac launcher](<../Run Wezut demo.command>) opens the operations demo. The rename leaves the app IDs, desktop profile and origin, browser storage keys, SQLite files and version 1 backup format unchanged.
+
 ## Operations app additions
 
 | Responsibility | Actual source | Current boundary |

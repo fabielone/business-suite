@@ -167,25 +167,10 @@ strong {
   margin-top: 4px;
 }
 .brand-mark {
-  display: flex;
-  gap: 3px;
-  align-items: flex-end;
-  height: 30px;
+  color: #d9e5bd;
   flex-shrink: 0;
   width: 29px;
-}
-.brand-mark i {
-  display: block;
-  width: 7px;
-  border-radius: 3px 3px 1px 1px;
-  background: #d9e5bd;
-  height: 21px;
-}
-.brand-mark i:nth-child(2) {
-  height: 29px;
-}
-.brand-mark i:nth-child(3) {
-  height: 15px;
+  height: 30px;
 }
 .workspace-badge {
   display: flex;
@@ -1459,9 +1444,7 @@ h1 {
 }
 .setup-page > .brand-mark {
   margin-bottom: 35px;
-}
-.setup-page .brand-mark i {
-  background: #476b44;
+  color: #476b44;
 }
 .setup-page > p:not(.eyebrow) {
   color: #7b8770;

@@ -218,6 +218,7 @@ test('desktop and phone layouts expose usable actions without horizontal overflo
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openWorkspace(page);
+  await expect(page).toHaveTitle('Wezut · Local demo');
   await page.screenshot({ path: testInfo.outputPath('desktop-overview.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await switchRole(page, 'worker');
@@ -250,6 +251,13 @@ test('production-mode web refuses the demo identity switch and makes no data req
     if (request.url().includes('/api/v1/')) businessRequests.push(request.url());
   });
   await page.goto('http://127.0.0.1:5179');
+  await expect(page).toHaveTitle('Wezut · Setup');
+  await expect(page.getByText('Wezut / Setup')).toBeVisible();
+  const manifestUrl = await page
+    .locator('link[rel="manifest"]')
+    .evaluate((link: HTMLLinkElement) => link.href);
+  const manifest = await page.request.get(manifestUrl);
+  expect(await manifest.json()).toMatchObject({ name: 'Wezut', short_name: 'Wezut' });
   await expect(
     page.getByRole('heading', { name: 'A foundation for your business.' }),
   ).toBeVisible();
