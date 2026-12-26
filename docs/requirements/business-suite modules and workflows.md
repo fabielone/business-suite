@@ -1,10 +1,11 @@
 ---
 tags: [business-suite, workflows, modules]
-updated: 2026-11-13
+updated: 2026-12-26
+aliases: ["Wezut modules and workflows"]
 ---
-# Business Suite modules and workflows
+# Wezut modules and workflows
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite requirements](<business-suite requirements.md>) · [business-suite money and reimbursements](<business-suite money and reimbursements.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut requirements](<business-suite requirements.md>) · [Wezut money and reimbursements](<business-suite money and reimbursements.md>)
 
 ## One product with domain ownership
 The working product modules are CRM, Work, Resources and Money inside one application. A module can be enabled for a business and still unavailable to a particular user. Internal ownership is more precise than navigation: a Commercial/Orders boundary owns agreed quote/order terms even if its screens appear within Work; Work owns execution; Money owns obligations and payments. An optional CRM pipeline owns engagement, not every accepted job. This internal split is proposed architecture, not four independent apps.
@@ -49,19 +50,23 @@ Estimated cost informs a proposed quote; agreed customer price is independent of
 Later changes create an approved revised commitment or changed remainder. Preserve completed work at its agreed terms. CRM wins may mean provider onboarding rather than purchase; use explicit outcome types, not automatic won-to-order creation.
 
 ## Physical work and food share relationships not identical stages
-For installation: one commitment can require several visits/sites, with survey, approved artwork, material use and completion evidence. For food: one payer can buy six portions, or six payers can share one cooking batch. Recipe/yield/packing are typed extensions; neither food cases nor five-person test data settle the pilot choice.
+For installation: one commitment can require several visits/sites, with survey, approved artwork, material use and completion evidence. For food: one payer can buy six portions, or six payers can share one cooking batch. Recipe/yield/packing are typed extensions; the confirmed Cápsula food/POS pilot and broader work requirements are recorded in 00 System Architecture (Obsidian reference).
 
 A narrow work-unit header can share owner, time, status and site while industry-specific records hold recipe or installation rules. Work allocations, fulfillment and financial allocation are different. Sequential design/fabricate/install stages can each refer to three signs; their planned quantities must not be globally summed against the three ordered units. Fulfillment alone determines delivered quantity. Rework adds cost and work, not automatic extra charges/delivery.
 
 ## Recurrence and capability retirement
 Recurring contracts/generation are unanswered. Do not implement a recurring invoice as if it specified the work to perform. Any future recurrence needs schedule, date/time zone, pause/skip/cancel, generation identity and billing policy.
 
-Disabling new use must leave open jobs, expense reviews, balances, reimbursements, refunds and historic statements usable. Hiding a menu cannot disable backend obligations. Capability retirement/activation semantics are proposed in [business-suite architecture](<business-suite architecture.md>); no arbitrary uninstall is promised.
+Disabling new use must leave open jobs, expense reviews, balances, reimbursements, refunds and historic statements usable. Hiding a menu cannot disable backend obligations. Capability retirement/activation semantics are proposed in [Wezut architecture](<business-suite architecture.md>); no arbitrary uninstall is promised.
 
 ## Offline delivery semantics
 NOTE-008 makes offline-first and native clients required product behavior. In the initial slice, missing-receipt submission and job close can be durably queued locally; create job and review/approval require connectivity. Queued intent is separate from the confirmed domain status. A local close request does not change the authoritative job state until acknowledged; a synchronized expense still awaits its normal review, and approval still creates no cash movement.
 
-Full receipt, timer/manual time, trip, assignment, resource, commercial and financial workflows need explicit offline behavior as they are implemented. No broad permission to merge financial conflicts, auto-rebase work versions or bypass missing-receipt review follows from offline capture. [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) owns the detailed contract.
+Full receipt, timer/manual time, trip, assignment, resource, commercial and financial workflows need explicit offline behavior as they are implemented. No broad permission to merge financial conflicts, auto-rebase work versions or bypass missing-receipt review follows from offline capture. [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) owns the detailed contract.
 
 ## CRM workflow and terminology — 2026-11-03
-The shared vocabulary (Person, Company, Project = deal, Quote, Order, Job, Task), role views, Insignia stages, release into production, task completion rule and automation shape are defined in [business-suite CRM workflow and terminology](<business-suite CRM workflow and terminology.md>). That note controls over older wording here where they differ; for example, a won Project still never creates an Order automatically.
+The shared vocabulary (Person, Company, Project = deal, Quote, Order, Job, Task), role views, Insignia stages, release into production, task completion rule and automation shape are defined in [Wezut CRM workflow and terminology](<business-suite CRM workflow and terminology.md>). That note controls over older wording here where they differ; for example, a won Project still never creates an Order automatically.
+
+## Continuing food and acquisition scope
+
+[Wezut food operations](<business-suite food operations.md>) and [Wezut acquisition and outreach](<business-suite acquisition and outreach.md>) own the capabilities carried forward after standalone CRM/CocinaCostos retirement. Their prior deployment instructions do not govern Wezut implementation.

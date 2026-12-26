@@ -1,103 +1,107 @@
 {
-  "exportedAt": "2026-11-18T02:46:26.114Z",
+  "exportedAt": "2026-12-26T17:25:51.192Z",
   "sourceDirectory": "/Users/fabiel/Library/Mobile Documents/iCloud~md~obsidian/Documents/obnotes/business-suite",
   "authority": "Obsidian source notes; this directory is a portable snapshot, not an independent specification.",
   "files": [
     {
       "file": "business-suite API and integrations.md",
-      "sha256": "fbc7a9e3814d8963107d8e23e6cc74fac36c27b48d9ea18e3f5899fd7f892a2b"
+      "sha256": "c2a3ca1fce20ed6c49b49415ef52185415b23713e1e01df513d9a453feb4c426"
     },
     {
       "file": "business-suite CRM workflow and terminology.md",
-      "sha256": "362a051861ff9ac232ebe6eb9e16b6e8ee0a550544f0335e295ef0f2176f5196"
+      "sha256": "175975c4acbbdaccc6e6086e1c737dd926d9fbc10b8df14796441634f8265545"
+    },
+    {
+      "file": "business-suite acquisition and outreach.md",
+      "sha256": "85070d10b15c2e9ba30548379768db36a23123353f23a788eca6acd5d7316acf"
     },
     {
       "file": "business-suite architecture.md",
-      "sha256": "d1dc97224a3e99f504fd6e681412449f542e74b077e94c8174876fc92c003587"
+      "sha256": "bb82dc3047cb774c11055b7a051ce29b004d7d9f0f90f11820ca67ebffb6bc2d"
     },
     {
       "file": "business-suite change log.md",
-      "sha256": "0a37d3308697887b63672b5d4ec91537bc5fdbbc5afccda0bf4b72b69aa8b758"
+      "sha256": "da5ba8b46017c1403f98d5d81f3d0334f1cfe974b53cd703473efefbcc5b86c5"
     },
     {
       "file": "business-suite change process.md",
-      "sha256": "dfb4199e000fca1edfe8c9840bb6dcefaf01cf215306402e891c0ffd43986947"
+      "sha256": "a92b98ad7d52c06599bdef7b3e32bb60a571583b63fd61ed4f183f6645ef9845"
     },
     {
       "file": "business-suite change requests.md",
-      "sha256": "f68e2353fa74965a03cb3a085a427df8777e9d821ecb98b6e3ef9765512ac042"
+      "sha256": "3e8b20f77dcc056fab54163baab7620207eca13e731cfc274102069b4d923918"
     },
     {
       "file": "business-suite data model.md",
-      "sha256": "13a609057b4922d5cfe0c3237216f3aedab976daf7d41551591784a7d77d597f"
-    },
-    {
-      "file": "business-suite deployed backend.md",
-      "sha256": "00b50f29aa0800003a4d67328599a7d2ab5ac112f8347b87009e0e044fe18b08"
+      "sha256": "7e11bd3574b1d462d02fbefd6b11c4d86419d3034ab59a5f2370fcd41eb95859"
     },
     {
       "file": "business-suite desktop applications.md",
-      "sha256": "03d01500573e568335597c374a33c0c3f4fe7409f208e08da70b45288821f232"
+      "sha256": "2d984bd5fc6b8703be04e36be73fea4b126dd1c273011e0b6aa2ef03df4c6e9c"
+    },
+    {
+      "file": "business-suite food operations.md",
+      "sha256": "61063282acf09feeb13210140c2f575728e4002ee4c31faae8db62496178df8c"
     },
     {
       "file": "business-suite hub.md",
-      "sha256": "1269822fc904fa2dacbdebc90ed28ed228232e7185f770f1bd4d10810636e89d"
+      "sha256": "be51743c6dc0ddb8affb20cc39c515e19860332fab81c84057f493e068249425"
     },
     {
       "file": "business-suite launch readiness.md",
-      "sha256": "b86040b6ed1fda6a3c6ec382ef6e53b5f7328549d256280ba2e7f8034802e986"
+      "sha256": "0ad1e1e853e7c31c8e5d6672d2ff48c824cdb0d0afc492051796380a58f82373"
     },
     {
       "file": "business-suite migration.md",
-      "sha256": "ffbd759020234fed6ab7de1a00a0ce517df9732b61efc7fe1a1eaf79995843c7"
+      "sha256": "ff66fde0f8514748176184ffefb2fb477439b8f132a6d3458185ccd542d212b0"
     },
     {
       "file": "business-suite modules and workflows.md",
-      "sha256": "34c74f8918f125294045a5f5bb47bf726fba5305a6ab7a7fa7d55e3eaed84349"
+      "sha256": "652d1f8178205f1aa74cb69f55db8fa3d18e0caa876b05fea3e67971722ea2b1"
     },
     {
       "file": "business-suite money and reimbursements.md",
-      "sha256": "fbc2a3285559504ddd2ebbb359cf8f3785553f1ac5eb95cfa69fd8dd9893444d"
+      "sha256": "4fd813c6bcb60450f61b4ca8928b6e9c7ee38ce75710f2e662589dda1b2b085a"
     },
     {
       "file": "business-suite offline and multiplatform.md",
-      "sha256": "6ca1cc7655f506a2b8daa5e1cbd6d85cd71d1dfd8f0225d4605b279f1138548b"
+      "sha256": "1dfff9104b95310fc2fc7540e308147a0637130aed132d62e7cd5aa24e03eb5d"
     },
     {
       "file": "business-suite open decisions.md",
-      "sha256": "ba1c2362f0ba50a5d4c642f86b01302f3915ffee0e8696671f77c0182362ca4e"
+      "sha256": "7924dc6141430e6b6dc4f90aab4c697ca35cc6a03fea0a5f2fa574a2704b116a"
     },
     {
       "file": "business-suite open source and contributions.md",
-      "sha256": "6614d045c3caf7d3ca92d37449f9abde50b52c0baa35257a28ca932c2352e9cc"
+      "sha256": "05d8531a041728cc7d942e3d669998b8bdd6e2f64438103feb2148586883b014"
     },
     {
       "file": "business-suite permissions.md",
-      "sha256": "8f73b4a5c00ed434ad9218cb430e083f433fa7e87fc398503a0bd34a47c51c87"
+      "sha256": "c9429a97201969b70ce7eb628661eecd591745c9a1e95e7d9ede3712ee1aee54"
     },
     {
       "file": "business-suite quality and verification.md",
-      "sha256": "16e4c2d23045b7b83f1274d3dbf949a346caf73fe7a0f59ec97360a276f26873"
+      "sha256": "c5981380e62d5f1e566e920bc4b11ec7e7c110fc94dcbb8765d61b1be7681af7"
     },
     {
       "file": "business-suite requirements.md",
-      "sha256": "4cdcb2db166e8732ac1b5a0c692f7e65ed0f4d47beeedf8a6cf9959ceb4a3654"
+      "sha256": "71991a0965f48f399d267c1a2b5cd20a953a4422522e29db7b600c0fe1962021"
     },
     {
       "file": "business-suite roadmap.md",
-      "sha256": "0b0558d7c97248e1dc97650e5f300345b93bef41f2589e0217668150ed18483a"
+      "sha256": "3be0fa310ec3c3553fb70f03caa0eebc06fc25bbfa13ed52f61be611f401214a"
     },
     {
       "file": "business-suite screens and flows.md",
-      "sha256": "c84feced8d387d067f9f308c3ef43a67383262170a4488428a564dad3cf5e127"
+      "sha256": "eb99a3971362133ab8b3db1bfde2627f73e53141e2dffed4b78aa41761780614"
     },
     {
       "file": "business-suite security privacy and operations.md",
-      "sha256": "6ad5fae6f204757875dfef220f649b76632711b5bad477d4984cbe708ac73693"
+      "sha256": "7cabe464b0c7a69df6fe9a83977888344a43ffb54242af4bccfd094efdc6522c"
     },
     {
       "file": "business-suite sources and agent handoff.md",
-      "sha256": "db92a00531bc1502b4502632868f7bf58bc3fb4c89bf13f8d5300a7dcc6769be"
+      "sha256": "974af120d96cf0eb368686b65dad23181866c276eafa3b801a6b9a8142cc1d7d"
     }
   ]
 }

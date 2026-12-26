@@ -1,16 +1,18 @@
 ---
 tags: [business-suite, history, status]
-updated: 2026-11-17
+updated: 2026-12-26
+aliases: ["Wezut change log"]
 ---
-# Business Suite change log
+# Wezut change log
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite change process](<business-suite change process.md>) · [business-suite roadmap](<business-suite roadmap.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut change process](<business-suite change process.md>) · [Wezut roadmap](<business-suite roadmap.md>)
 
 One row per merged or recorded change, newest first. Detail lives in the linked task and its report under `_reports/`. Specification notes state current truth; this note is where dated history goes.
 
 | Date | Task | What changed | State |
 |---|---|---|---|
-| 2026-11-17 | NOTE-020 (Obsidian reference) | Security review of the operations API: team-member contacts restricted to owner and manager; proxy-aware rate limits; cookie path setting; owner kept on invitation; error logging; expired-session cleanup | Branch `note-020-operations-api-security`, uncommitted |
+| 2026-12-26 | NOTE-026 (Obsidian reference) | Fabiel confirmed Wezut as the name for the product previously called Business Suite and Zut CRM (CR-005, BS-DEC-001). App identifiers and storage paths stay stable. | Name confirmed. Implementation on `note-026-wezut` pending review. |
+| 2026-11-17 | NOTE-020 (Obsidian reference) | Security review of the operations API: team-member contacts restricted to owner and manager; proxy-aware rate limits; cookie path setting; owner kept on invitation; error logging; expired-session cleanup | Commit `5f31738`; [pull request 2](https://github.com/fabielone/business-suite/pull/2) open |
 | 2026-11-17 | NOTE-019 (Obsidian reference) | Import of pipeline projects and orders from CSV, with preview; phone-width fix for panels | Commit `26dc274`; merged to `main` 2026-11-17 by Fabiel, [pull request 1](https://github.com/fabielone/business-suite/pull/1), merge commit `323b315` |
 | 2026-11-17 | NOTE-018 (Obsidian reference) | Launch readiness list, change process, change-request intake, slimmer hub; legacy migration dropped from launch scope; high dependency advisories cleared | Commit `7e05f77`, merged with pull request 1 (`323b315`) |
 | 2026-11-13 | NOTE-017 (Obsidian reference) | Browser demo account (Brightline Signs) and time clock | Committed `a9749db` on `main` |
@@ -30,7 +32,7 @@ Moved here unchanged from [business-suite hub](<business-suite hub.md>) on 2026-
 
 **Current delivery — NOTE-009, 2026-10-24:** offline-first Android/iOS, Windows/macOS desktop applications and browser access are in scope. The human explicitly included both desktop platforms now. Electron is the desktop engineering choice; React Native/SQLite remains mobile. NOTE-008 verified a bounded two-command offline foundation, not the full product. Desktop runtime/package evidence and live auth/storage privacy remain separate. [business-suite desktop applications](<business-suite desktop applications.md>) and [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) define the contracts.
 
-**Current backend result — NOTE-010, 2026-10-24:** independent Suite Auth/database/API are running, and source is uploaded to private [GitHub](https://github.com/fabielone/business-suite). Real Auth/API and PostgreSQL checks pass; hosted CI cannot start yet. Real client login remains unfinished. [business-suite deployed backend](<business-suite deployed backend.md>) and NOTE-010 Deploy Business Suite backend and publish repository (Obsidian reference) hold the current deployment boundaries and evidence. Earlier local-only restrictions remain historical.
+**Current backend result — NOTE-010, 2026-10-24:** independent Suite Auth/database/API are running, and source is uploaded to private [GitHub](https://github.com/fabielone/business-suite). Real Auth/API and PostgreSQL checks pass; hosted CI cannot start yet. Real client login remains unfinished. Infrastructure inventory (Obsidian reference) and NOTE-010 Deploy Business Suite backend and publish repository (Obsidian reference) hold the current deployment boundaries and evidence. Earlier local-only restrictions remain historical.
 
 **Public-source release — NOTE-011, 2026-10-24:** the human now authorizes making [fabielone/business-suite](https://github.com/fabielone/business-suite) public, with attribution and contributions under AGPL-3.0-only for original project work. Fabiel (@fabielone) remains the official maintainer. Source/history review and license installation are complete; GitHub public visibility and AGPLv3 recognition are verified in NOTE-011 License and publicly release Business Suite (Obsidian reference); the earlier private-repository checkpoint above is historical. [business-suite open source and contributions](<business-suite open source and contributions.md>) records the policy and remaining release boundaries.
 
@@ -41,7 +43,7 @@ Moved here unchanged from [business-suite hub](<business-suite hub.md>) on 2026-
 ## Verified desktop foundation — 2026-10-24
 NOTE-009 now has a packaged Electron desktop foundation: 38 aggregate unit/API tests, 3 actual macOS Electron runtime tests, all-workspace type checks and 10 browser regressions pass. On macOS 27.0.1 arm64, two queued intents survive app quit/relaunch and sync with their original IDs; the packaged demo shell also launches without a web/API server. Unsigned Mac DMG/ZIP and Windows x64 ZIP are built and integrity-checked.
 
-Windows NSIS installer creation failed on the ARM build host; no Windows runtime or CI run is claimed. Signing/notarization, real auth/local privacy, upgrades/uninstall/recovery and full business workflows remain unfinished. Exact evidence, failure cause and artifact links: [business-suite roadmap](<business-suite roadmap.md#note-009-desktop-foundation--2026-10-24>).
+Windows NSIS installer creation failed on the ARM build host; no Windows runtime or CI run is claimed. Signing/notarization, real auth/local privacy, upgrades/uninstall/recovery and full business workflows remain unfinished. Exact evidence, failure cause and artifact links: business-suite roadmap before project cleanup (Obsidian reference).
 
 Final desktop report: NOTE-009 2026-10-24 Desktop application foundation report (Obsidian reference). NOTE-009 edit claims are released; further work needs its own authorized scope.
 

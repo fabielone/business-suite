@@ -1,10 +1,11 @@
 ---
 tags: [business-suite, permissions, security]
-updated: 2026-11-17
+updated: 2026-12-26
+aliases: ["Wezut permissions"]
 ---
-# Business Suite permissions
+# Wezut permissions
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite security privacy and operations](<business-suite security privacy and operations.md>) · [business-suite open decisions](<business-suite open decisions.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut security privacy and operations](<business-suite security privacy and operations.md>) · [Wezut open decisions](<business-suite open decisions.md>)
 
 BS-ACCESS-001 confirms individual access control. The detailed role templates below are implementation design; the user has not approved every manager, worker, driver, accountant or administrator grant. Keep module activation, personal navigation and actual authorization separate.
 
@@ -30,7 +31,7 @@ Evaluate verified identity → active business membership → enabled capability
 | `money.expenses.submit` | Submit a business expense | Payer derived from authenticated identity in first slice |
 | `money.expenses.review` | Approve/reject submitted expense | Reviewer scope; self-approval blocked provisionally |
 
-`x-demo-user: manager|worker` chooses synthetic fixtures only in the explicit loopback demo process. It is not a production login or privileged header. Real identity derives from verified GoTrue-compatible JWT `sub`; roles in arbitrary headers or token role claims are not business grants. Actual seeded role-to-permission mapping and tests remain evidence pending in [business-suite quality and verification](<business-suite quality and verification.md>).
+`x-demo-user: manager|worker` chooses synthetic fixtures only in the explicit loopback demo process. It is not a production login or privileged header. Real identity derives from verified GoTrue-compatible JWT `sub`; roles in arbitrary headers or token role claims are not business grants. Actual seeded role-to-permission mapping and tests remain evidence pending in [Wezut quality and verification](<business-suite quality and verification.md>).
 
 ## Future policy matrix to resolve
 | Actor/template | Normal work proposal | Sensitive authority kept separate |
@@ -58,18 +59,18 @@ Exports must exclude fields the caller cannot read. Signed receipt URLs must be 
 ## Changes and revocation
 The grant editor, invitations and member disabling are future screens. Define who may change grants, invitation expiry, self-escalation protection, revocation latency and session invalidation. Re-evaluate effective grants server-side on consequential actions. Navigation can be cached for presentation, but must not become the authority.
 
-Negative scenarios and evidence destinations are in [business-suite quality and verification](<business-suite quality and verification.md>); current task checkboxes remain only in NOTE-009 (Obsidian reference); NOTE-007/008 preserve historical foundation evidence.
+Negative scenarios and evidence destinations are in [Wezut quality and verification](<business-suite quality and verification.md>); current task checkboxes remain only in NOTE-009 (Obsidian reference); NOTE-007/008 preserve historical foundation evidence.
 
 ## Offline permission boundary
 NOTE-008 requires offline capture, but cached module/grant information is only a local eligibility snapshot. Server replay checks current membership/action/record/field scope before accepting or returning a command result. A stale grant cannot authorize an expense or closure. Cached data must be scoped to the identity/business that was permitted to fetch it, and only authorized fields should have been downloaded.
 
-Known denial locks the initial demo queue and removes its confirmed snapshot; real offline session expiry, shared-device visibility, retained-payload access and purge policy are still unresolved. Do not replay old work under a new account to get around revocation. Full details are in [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) and BS-DEC-026.
+Known denial locks the initial demo queue and removes its confirmed snapshot; real offline session expiry, shared-device visibility, retained-payload access and purge policy are still unresolved. Do not replay old work under a new account to get around revocation. Full details are in [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) and BS-DEC-026.
 
 ## Desktop does not add business authority
 The Electron main process and preload bridge are technical trust boundaries, not extra business roles. Validate IPC sender and bounded request shape, then apply the same server membership/action/record/field checks. An operating-system administrator or a local app profile does not automatically become a suite manager. Live/default desktop must fail closed rather than select a demo identity. Cached desktop snapshots and queued payloads need the same scope isolation and unresolved offline-session privacy policy as other clients.
 
 ## CRM rules confirmed 2026-11-03
-From H-CRM-20261103 ([business-suite CRM workflow and terminology](<business-suite CRM workflow and terminology.md>)): production (workers and team leads) can read Order / Job work only once an Order exists (record scope) and never receives price fields — agreed price, quote amounts, estimated value or payments (field scope, enforced in the API). A Task can be completed by its assignee, the assignee's team lead or a manager, and completion records the actor. Within production, record scope is by assignment: a team member reads only the Orders/Jobs/Tasks assigned to them, a team lead those assigned to their team. The manager assigns members and may configure assignment automations; an automation cannot widen field access to prices. A manager can release an Order into production without a recorded deposit, with a required reason; this is a manager grant, not available to production. Team lead is a new actor template.
+From H-CRM-20261103 ([Wezut CRM workflow and terminology](<business-suite CRM workflow and terminology.md>)): production (workers and team leads) can read Order / Job work only once an Order exists (record scope) and never receives price fields — agreed price, quote amounts, estimated value or payments (field scope, enforced in the API). A Task can be completed by its assignee, the assignee's team lead or a manager, and completion records the actor. Within production, record scope is by assignment: a team member reads only the Orders/Jobs/Tasks assigned to them, a team lead those assigned to their team. The manager assigns members and may configure assignment automations; an automation cannot widen field access to prices. A manager can release an Order into production without a recorded deposit, with a required reason; this is a manager grant, not available to production. Team lead is a new actor template.
 
 ## Team record scope — 2026-11-03
 From NOTE-016 (Obsidian reference): Tasks can belong to a team. Owners, managers and leads (`work.assign` / `work.lead`) see every task; everyone else sees tasks they hold and tasks of teams they belong to, never another team's; roles that read all work also see tasks with no team. The same rule (`seesTask`) filters the projection and guards every task command. Production workers edit or archive only tasks they hold; only leads and managers give a task to someone else; a person can claim only for themself; the acting member (`by`) must be the caller's own member contact. Teams are not permissions and never widen price access. This fixed an earlier hole where `task.save` and task archiving checked only `chores.write`.

@@ -1,15 +1,16 @@
 ---
 tags: [business-suite, requirements, crm, workflow, glossary]
-updated: 2026-11-04
+updated: 2026-12-26
+aliases: ["Wezut CRM workflow and terminology"]
 ---
-# Business Suite CRM workflow and terminology
+# Wezut CRM workflow and terminology
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite modules and workflows](<business-suite modules and workflows.md>) · [business-suite open decisions](<business-suite open decisions.md>) · [business-suite permissions](<business-suite permissions.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut modules and workflows](<business-suite modules and workflows.md>) · [Wezut open decisions](<business-suite open decisions.md>) · [Wezut permissions](<business-suite permissions.md>)
 
-**Authority:** human direction in a planning conversation on 2026-11-03 (source `H-CRM-20261103`, recorded under NOTE-014 (Obsidian reference)). The human stated that decisions made in that conversation control. Where this note conflicts with older Business Suite notes or the NOTE-013 implementation, this note wins; older text remains as dated history. Later answers in the same conversation replace earlier ones; the second round of answers replaced the earlier "Project is a container above Deal" model, a third round settled release reasons, several Orders per Project and assignment-based visibility, and a fourth answer settled that the card marker groups the pieces of one Order. Items marked **Proposed** were offered and not rejected, but were not explicitly confirmed. Nothing here is implemented until the code and tests show it.
+**Authority:** human direction in a planning conversation on 2026-11-03 (source `H-CRM-20261103`, recorded under NOTE-014 (Obsidian reference)). The human stated that decisions made in that conversation control. Where this note conflicts with older Wezut notes or the NOTE-013 implementation, this note wins; older text remains as dated history. Later answers in the same conversation replace earlier ones; the second round of answers replaced the earlier "Project is a container above Deal" model, a third round settled release reasons, several Orders per Project and assignment-based visibility, and a fourth answer settled that the card marker groups the pieces of one Order. Items marked **Proposed** were offered and not rejected, but were not explicitly confirmed. Nothing here is implemented until the code and tests show it.
 
 ## Purpose
-The product (working name Zut CRM / Business Suite) combines CRM and ERP in one application. It serves the manager, sales, marketing and production. It has an opinionated workflow that can be shared across workspaces. Insignia (signage) is the first workflow being defined. Terms must be general enough to reuse for other businesses and workers.
+Wezut combines CRM and ERP in one application. It serves the manager, sales, marketing and production. It has an opinionated workflow that can be shared across workspaces. Insignia (signage) is the first workflow being defined. Terms must be general enough to reuse for other businesses and workers.
 
 ## Confirmed decisions — H-CRM-20261103
 | ID | Decision |
@@ -73,7 +74,7 @@ Company / Person
 - A Project can end Lost without an Order.
 - One Project can lead to several Orders (CRM-T-14), for example phases or separate signs ordered at different times.
 - An Order can exist without a Project (repeat or walk-in customer) (Proposed, from the earlier round).
-- Creating an Order is an explicit human action ("Create order"), prefilled from the accepted quote. Winning a Project never creates an Order automatically (consistent with [business-suite modules and workflows](<business-suite modules and workflows.md#quotes-and-customer-commitments>)).
+- Creating an Order is an explicit human action ("Create order"), prefilled from the accepted quote. Winning a Project never creates an Order automatically (consistent with [Wezut modules and workflows · Quotes and customer commitments](<business-suite modules and workflows.md#quotes-and-customer-commitments>)).
 
 ## People
 Confirmed fields: full name, phone (country code + number), email, company (select existing or create inline), position, decision maker, activity/notes history, linked Projects (many).
@@ -91,7 +92,7 @@ Proposed: contact person is a link to a primary Person, not copied text; if the 
 | Team lead | Team's production timeline | Work assigned to their team; can complete their team's tasks; no prices |
 | Manager | Pipeline, production and Money | Everything permitted, including prices, deposits, costs and margin; assigns team members; sets assignment automations; can complete any task and release Orders without deposit (with a reason) |
 
-The role view only chooses the default screen. Visibility rules CRM-T-05 and CRM-T-06 must be enforced by the backend (record and field scope), per [business-suite permissions](<business-suite permissions.md>). Hiding a field in the UI is not enough.
+The role view only chooses the default screen. Visibility rules CRM-T-05 and CRM-T-06 must be enforced by the backend (record and field scope), per [Wezut permissions](<business-suite permissions.md>). Hiding a field in the UI is not enough.
 
 ## Insignia stages (Proposed initial template)
 **Project pipeline:** New → Contacted → Interested → Site visit → Quote sent → Negotiation → Won | Lost. Lost requires a lost reason. The stage is "Interested", not "Qualified", because "qualified" means decision maker (CRM-T-09). A Project can warn when none of its people is a decision maker.

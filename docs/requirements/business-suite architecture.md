@@ -1,24 +1,27 @@
 ---
 tags: [business-suite, architecture, decisions]
-updated: 2026-10-24
+updated: 2026-12-26
+aliases: ["Wezut architecture"]
 ---
-# Business Suite architecture
+# Wezut architecture
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite data model](<business-suite data model.md>) · [business-suite API and integrations](<business-suite API and integrations.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut data model](<business-suite data model.md>) · [Wezut API and integrations](<business-suite API and integrations.md>)
+
+**2026-12-12 platform supersession:** 00 System Architecture (Obsidian reference) owns the new Oracle/shared-channel backend design and interview decisions. Its shared workforce/business model supersedes the separate portfolio app boundary proposed below for participating channels. Offline POS may record completed cash sales locally for later reconciliation; the older expense/job-only slice below is implementation history, not the limit of the new requirement. TODO Queue (Obsidian reference) sequences the proposed work. No runtime change is claimed.
 
 Build one custom application with trusted modules and role-specific views. Reuse commodity infrastructure and libraries rather than rebuilding databases or identity primitives. The human selected greenfield product development, not ERP adoption. Greenfield gives control over product scope and interactions while taking on correctness, migrations, permissions and maintenance; no measured speed or scale advantage is claimed.
 
 ## Offline-first native direction
-The human's later NOTE-008 instruction supersedes web-first/native-later. Offline-first and multiplatform delivery are required now. The 2026-10-24 human answer explicitly includes Windows/macOS desktop apps alongside Android/iOS/browser. Clients use React Native/SQLite on mobile, browser IndexedDB with a shell service worker, and Electron desktop with bundled React UI plus persistent-profile IndexedDB, sharing `@suite/offline` command semantics. [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) defines the bounded implementation and primary documentation sources.
+The human's later NOTE-008 instruction supersedes web-first/native-later. Offline-first and multiplatform delivery are required now. The 2026-10-24 human answer explicitly includes Windows/macOS desktop apps alongside Android/iOS/browser. Clients use React Native/SQLite on mobile, browser IndexedDB with a shell service worker, and Electron desktop with bundled React UI plus persistent-profile IndexedDB, sharing `@suite/offline` command semantics. [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) defines the bounded implementation and primary documentation sources.
 
 Local storage owns the durable unsent intent and a last-authorized read snapshot; the server owns accepted shared business facts and all consequential permission/version decisions. These are not two independent financial ledgers. The initial client keeps queued intent separate from confirmed snapshots, so pending expense capture never looks approved/paid and pending closure never silently changes authoritative job state. A client command outbox is distinct from a future server integration outbox.
 
 ## Current evidence and proposed destination
-The new local repository is [Desktop business-suite](/Users/fabiel/Desktop/business-suite). Its initial contract selects React/Vite, Fastify/TypeScript, shared domain helpers and PostgreSQL migration files. The coordinating agent reported Git initialization and installed packages while implementation was in progress. That report is not this agent's code audit or a production-readiness finding. Actual implemented paths and checks belong in [business-suite roadmap](<business-suite roadmap.md>).
+The new local repository is [Desktop business-suite](../..). Its initial contract selects React/Vite, Fastify/TypeScript, shared domain helpers and PostgreSQL migration files. The coordinating agent reported Git initialization and installed packages while implementation was in progress. That report is not this agent's code audit or a production-readiness finding. Actual implemented paths and checks belong in [Wezut roadmap](<business-suite roadmap.md>).
 
-Earlier vault notes describe GoTrue, PostgREST, Caddy and Docker API/worker conventions. Those notes are context, not proof of a currently running suite service. Salad-specific Node/PostgreSQL details are a precedent to evaluate, not a portfolio-wide mandate. Vercel is the chosen presentation direction; a backend API owns authoritative business commands. PostgreSQL in Docker and a later VPS remain deployment direction, not deployment already performed. Local Docker unavailability recorded by NOTE-007 must not be hidden behind PGlite success.
+The current host direction is Oracle with on-demand local Docker; Cloudflare/Fly placement remains an engineering proposal in Hosting and recovery (Obsidian reference). Infrastructure inventory (Obsidian reference) separates actual evidence from that target. Older Vercel/permanent-Mac choices do not govern this unified design. Real PostgreSQL validation remains required for RLS, migrations and concurrency; a lightweight database substitute cannot establish those results.
 
-The proposed new suite can share one business database and auth issuer across its modules. Existing unrelated applications retain their database/auth boundaries. CRM/CocinaCostos migration and the final suite issuer/database adoption require explicit cutover; neither new docs nor demo fixtures perform that change. See [business-suite migration](<business-suite migration.md>).
+The proposed new suite can share one business database and auth issuer across its modules. Existing unrelated applications retain their database/auth boundaries. CRM/CocinaCostos migration and the final suite issuer/database adoption require explicit cutover; neither new docs nor demo fixtures perform that change. See [Wezut migration](<business-suite migration.md>).
 
 ## Layers have different responsibilities
 | Layer | Responsibility | Boundary |
@@ -40,7 +43,7 @@ flowchart LR
   API --> Commercial[Commercial and CRM]
   API --> Work[Work and Resources]
   API --> Money[Money]
-  Commercial --> DB[(Suite PostgreSQL)]
+  Commercial --> DB[(Wezut PostgreSQL)]
   Work --> DB
   Money --> DB
   DB --> Worker[Outbox worker]
@@ -54,7 +57,7 @@ Commercial/Orders owns quotes, acceptance and agreed commercial revisions. Work 
 
 Use one authoritative implementation per command. The proposed default is an API-owned PostgreSQL transaction on one connection, with scoped restricted credentials, validation, authorization, state/version checks, durable result/audit and eventual external delivery records. The UI cannot patch tables to bypass rules. SQL constraints and tested row security reinforce invariants rather than replace domain commands.
 
-Do not unify order/job/invoice/payment into one object. Keep narrow typed records and explicit relations, as specified in [business-suite data model](<business-suite data model.md>). A future custom field may extend context, but cannot redefine business scope, approved amount, fulfillment quantity or financial balance calculations.
+Do not unify order/job/invoice/payment into one object. Keep narrow typed records and explicit relations, as specified in [Wezut data model](<business-suite data model.md>). A future custom field may extend context, but cannot redefine business scope, approved amount, fulfillment quantity or financial balance calculations.
 
 ## Architecture decision register
 | ID | Decision and status | Rationale or remaining boundary |
@@ -75,7 +78,7 @@ Do not unify order/job/invoice/payment into one object. Keep narrow typed record
 | BS-ADR-014 | Two-command demo allowlist with explicit conflicts — bounded initial slice | Expense submit/job close queued; create/review online; full offline coverage and live privacy pending |
 | BS-ADR-015 | Electron desktop with bundled suite origin and persistent IndexedDB — NOTE-009 engineering choice | Reuse React/shared sync; isolated renderer, narrow main-process transport; release matrix/signing pending |
 
-New decisions record date, human/engineering provenance, alternatives considered, affected requirements, migration implications and verification. NOTE-011 resolves the original-project license policy to AGPL-3.0-only on 2026-10-24; see [business-suite open source and contributions](<business-suite open source and contributions.md>). That selection is not a compatibility conclusion about reused code, combined binaries or future distribution channels.
+New decisions record date, human/engineering provenance, alternatives considered, affected requirements, migration implications and verification. NOTE-011 resolves the original-project license policy to AGPL-3.0-only on 2026-10-24; see [Wezut open source and contributions](<business-suite open source and contributions.md>). That selection is not a compatibility conclusion about reused code, combined binaries or future distribution channels.
 
 ## Configuration and module lifecycle
 Install/deploy makes trusted code available; business activation enables its capability; role navigation decides how permitted work appears. Defaults need provenance and explicit per-business overrides so a pack update cannot silently reprice work, change permissions or invalidate history. Custom fields and templates need schema versions and migration validation.
@@ -90,10 +93,10 @@ Avoid microservices, Kafka, Kubernetes, event sourcing, a full workflow builder,
 ## Desktop shell and trust boundary
 The desktop application bundles its React assets and serves only them from controlled `suite://app/`, without requiring a web server for shell launch. Use an isolated sandboxed renderer and a narrow preload/main-process bridge. Initial demo transport is fixed to the loopback API; main-process argument/sender validation and backend business authorization are both required. A desktop main process is not permission to expose arbitrary URLs, files, commands or database credentials.
 
-Persistent app-profile IndexedDB is distinct from browser-origin IndexedDB and mobile SQLite. An update or name/profile change must preserve or deliberately migrate unsynced work. Live/setup has no demo fallback. [business-suite desktop applications](<business-suite desktop applications.md>) supplies lifecycle, source references and release-evidence distinctions; actual NOTE-009 implementation is recorded separately from this engineering choice.
+Persistent app-profile IndexedDB is distinct from browser-origin IndexedDB and mobile SQLite. An update or name/profile change must preserve or deliberately migrate unsynced work. Live/setup has no demo fallback. [Wezut desktop applications](<business-suite desktop applications.md>) supplies lifecycle, source references and release-evidence distinctions; actual NOTE-009 implementation is recorded separately from this engineering choice.
 
 ## NOTE-009 implemented desktop boundary
-The local Electron 45/electron-builder 26.18 foundation is implemented and tested on macOS 27.0.1 arm64. The inspected desktop README records persistent setup/demo profiles, a sandboxed renderer with frozen `platform/mode/request` bridge, bundled `suite://app/` shell and fixed loopback transport. Three staged-app runtime tests and a separate packaged-Mac shell smoke passed; Windows x64 ZIP packaging passed but Windows runtime and NSIS installer success did not. These findings validate the bounded host/client cases, not the full target architecture or production privacy/release controls. [business-suite roadmap](<business-suite roadmap.md#note-009-desktop-foundation--2026-10-24>)
+The local Electron 45/electron-builder 26.18 foundation is implemented and tested on macOS 27.0.1 arm64. The inspected desktop README records persistent setup/demo profiles, a sandboxed renderer with frozen `platform/mode/request` bridge, bundled `suite://app/` shell and fixed loopback transport. Three staged-app runtime tests and a separate packaged-Mac shell smoke passed; Windows x64 ZIP packaging passed but Windows runtime and NSIS installer success did not. These findings validate the bounded host/client cases, not the full target architecture or production privacy/release controls. business-suite roadmap before project cleanup (Obsidian reference)
 
 ## NOTE-010 deployed backend — 2026-10-24
-Later user authorization and actual Docker provisioning supersede the earlier local-only deployment status. Suite runs one Fastify modular API, an independent GoTrue service and an isolated PostgreSQL database in the shared stack. Runtime business_suite_runtime is distinct from schema owner and legacy service roles; no PostgREST path bypasses commands. [business-suite deployed backend](<business-suite deployed backend.md>) records the deployment. Clients retain their separate web/React Native/Electron storage and demo/setup status until real session integration.
+The 2026-10-24 development deployment was recorded as a Fastify API, separate GoTrue service and isolated business database on the legacy Mac stack. Its current running state was not reverified during the 2026-12-12 cleanup. The current resource map is Infrastructure inventory (Obsidian reference); exact legacy evidence is archived. Preserve the runtime/schema-owner separation and command API boundary in the new design. Client authentication and production readiness require their own current checks.

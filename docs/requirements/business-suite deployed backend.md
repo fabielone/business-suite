@@ -2,7 +2,9 @@
 tags: [business-suite, backend, deployment, operations]
 updated: 2026-10-24
 ---
-# Business Suite deployed backend
+# Wezut backend history
+
+This October 2026 record predates the rename. It is retained for existing links and is outside the current [Wezut requirements snapshot](README.md). For current requirements, see [security, privacy and operations](<business-suite security privacy and operations.md>).
 
 ← [business-suite hub](<business-suite hub.md>) · [business-suite architecture](<business-suite architecture.md>) · backend infrastructure (Obsidian reference)
 

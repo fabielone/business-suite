@@ -1,64 +1,42 @@
 ---
-tags: [hub, business-suite, requirements]
-updated: 2026-11-17
+updated: 2026-12-26
+kind: project
+lifecycle: current
+aliases: ["Wezut", "Wezut hub", "Business Suite", "Zut CRM"]
 ---
-# Business Suite
+# Wezut
 
-**Working name. One custom open-source, offline-first business application with native multiplatform clients and browser access, and modules adapted to each business and user's privileges.** It is intended eventually to replace CRM and CocinaCostos while adding operational capabilities. The existing applications remain intact until an explicit migration and cutover.
+← Start here (Obsidian reference) · Projects (Obsidian reference) · Current work (Obsidian reference)
 
-The current operation does not need a sales pipeline. CRM is optional. Jobs, receipts, expenses, income, amounts due, assignments and trips all remain important product requirements; the small initial implementation is sequencing, not cancellation of the rest. The first test group is approximately five people, not a product limit. The exact first operating workflow remains to be clarified. Earlier human direction also requires quotations, site visits, worker/resource allocation, man-hours and future professional payroll/tax/bookkeeping integrations, aimed at small operators in Mexico with international and larger-business growth later.
+One modular business-management app, with permissions appropriate to each business and person. Merchant websites and marketplaces are sales channels. The product name is confirmed. Domain activation is separate. See [Wezut open decisions](<business-suite open decisions.md>) (BS-DEC-001).
 
-## Where things stand — 2026-11-17
-- **Works today:** the browser operations app with real sign-in on a local Docker backend (people, pipeline, orders, jobs, tasks, teams, automations, money review, time clock, encrypted offline capture), plus a browser-only showcase demo.
-- **Not ready:** production hosting, email and password recovery, hosted CI, phone and desktop apps with real sign-in. The full list is [business-suite launch readiness](<business-suite launch readiness.md>).
-- **Scope change 2026-11-17:** moving data out of the old CRM and CocinaCostos is no longer required; a general data import is wanted instead.
-- **Current task:** NOTE-018 (Obsidian reference).
+## What we are building
 
-## How to change anything
-1. Put the request in [business-suite change requests](<business-suite change requests.md>).
-2. Follow [business-suite change process](<business-suite change process.md>): decision, specification note, task, branch, checks, pull request, record.
-3. Look up what already happened in [business-suite change log](<business-suite change log.md>).
+Wezut includes optional CRM, quotes/orders, work/resources, money and staff/time, with browser/mobile/desktop and offline requirements. Initial adopters: Cápsula's complete food/POS operation in Colima, plus a separate Zalatitán merchant-discovery pilot in Jalisco. The confirmed current platform decisions are in 00 System Architecture (Obsidian reference).
 
-## Read in this order
-1. [Confirmed requirements and their provenance](<business-suite requirements.md>).
-2. [Questions that must remain unanswered until resolved](<business-suite open decisions.md>).
-3. [Domain boundaries and state transitions](<business-suite modules and workflows.md>).
-4. [Who can do and see what](<business-suite permissions.md>).
-5. [Financial rules and reimbursement behavior](<business-suite money and reimbursements.md>).
-6. [Delivery sequence and actual evidence status](<business-suite roadmap.md>).
+## Where things stand
 
-## Specification map
-| Area | Canonical note |
+Existing source contains a Fastify/TypeScript/PostgreSQL and multiplatform/offline foundation. Older local/demo/development checks are history, not proof of current production readiness. The private Oracle staging API, Auth and PostgreSQL are healthy. The Vercel client still needs a verified route and a signed-in workspace test. See Connecting apps to the backend (Obsidian reference). Current resource evidence: Infrastructure inventory (Obsidian reference).
+
+Delivery sequence: [Wezut roadmap](<business-suite roadmap.md>). Shared-backend packages: TODO Queue (Obsidian reference). Assigned or unresolved work: Current work (Obsidian reference). Detailed launch questions: [Wezut launch readiness](<business-suite launch readiness.md>). No task is automatically started by these links.
+
+## Open only the relevant specification
+
+| Topic | Owning note |
 |---|---|
-| What blocks a production launch | [business-suite launch readiness](<business-suite launch readiness.md>) |
-| How to make a change | [business-suite change process](<business-suite change process.md>) |
-| Requested interface and workflow changes | [business-suite change requests](<business-suite change requests.md>) |
-| Dated history of what was built | [business-suite change log](<business-suite change log.md>) |
-| Purpose and requirement IDs | [business-suite requirements](<business-suite requirements.md>) |
-| Unresolved product policies | [business-suite open decisions](<business-suite open decisions.md>) |
-| Work, CRM, resources, trips and time | [business-suite modules and workflows](<business-suite modules and workflows.md>) |
-| CRM/ERP vocabulary, Insignia workflow, role views, automations | [business-suite CRM workflow and terminology](<business-suite CRM workflow and terminology.md>) |
-| Module/action/record/field access | [business-suite permissions](<business-suite permissions.md>) |
-| Business expense, worker balances, customer payments | [business-suite money and reimbursements](<business-suite money and reimbursements.md>) |
-| Proposed entities and constraints | [business-suite data model](<business-suite data model.md>) |
-| Screens, role flows and errors | [business-suite screens and flows](<business-suite screens and flows.md>) |
-| Offline persistence, synchronization and native platforms | [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) |
-| Windows/macOS packaging, local profile, updates and release evidence | [business-suite desktop applications](<business-suite desktop applications.md>) |
-| Initial HTTP contract and future integrations | [business-suite API and integrations](<business-suite API and integrations.md>) |
-| Deployed Docker backend and operator handoff | [business-suite deployed backend](<business-suite deployed backend.md>) |
-| Architecture decisions and engineering defaults | [business-suite architecture](<business-suite architecture.md>) |
-| Open-source license, ownership and contributions | [business-suite open source and contributions](<business-suite open source and contributions.md>) |
-| Security, personal data and operations | [business-suite security privacy and operations](<business-suite security privacy and operations.md>) |
-| Meaningful tests and evidence levels | [business-suite quality and verification](<business-suite quality and verification.md>) |
-| Data import; legacy applications (migration not required) | [business-suite migration](<business-suite migration.md>) |
-| Current slice and future work | [business-suite roadmap](<business-suite roadmap.md>) |
-| Source inventory and agent instructions | [business-suite sources and agent handoff](<business-suite sources and agent handoff.md>) |
+| Product scope and open policies | [Wezut requirements](<business-suite requirements.md>) · [Wezut open decisions](<business-suite open decisions.md>) |
+| CRM vocabulary and operational workflows | [Wezut CRM workflow and terminology](<business-suite CRM workflow and terminology.md>) · [Wezut modules and workflows](<business-suite modules and workflows.md>) |
+| Permissions | [Wezut permissions](<business-suite permissions.md>) |
+| Money and reimbursements | [Wezut money and reimbursements](<business-suite money and reimbursements.md>) |
+| Data and APIs | [Wezut data model](<business-suite data model.md>) · [Wezut API and integrations](<business-suite API and integrations.md>) |
+| Screens and clients | [Wezut screens and flows](<business-suite screens and flows.md>) · [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) · [Wezut desktop applications](<business-suite desktop applications.md>) |
+| Security and verification | [Wezut security privacy and operations](<business-suite security privacy and operations.md>) · [Wezut quality and verification](<business-suite quality and verification.md>) |
+| Shared-backend implementation design | 00 System Architecture (Obsidian reference) and its relevant technical chapter |
+| Source/repository handoff | [Wezut sources and agent handoff](<business-suite sources and agent handoff.md>) |
+| License/contributions | [Wezut open source and contributions](<business-suite open source and contributions.md>) |
 
-## Repository
-[Desktop business-suite](/Users/fabiel/Desktop/business-suite), public at [fabielone/business-suite](https://github.com/fabielone/business-suite). Start with its [AGENTS.md](/Users/fabiel/Desktop/business-suite/AGENTS.md), [implementation contract](/Users/fabiel/Desktop/business-suite/docs/implementation-contract.md) and [verification record](/Users/fabiel/Desktop/business-suite/docs/verification.md). `docs/requirements` in the repository is an export of this folder.
+Ideas go to Ideas and questions (Obsidian reference) or the Wezut [change requests](<business-suite change requests.md>). We work through Working together (Obsidian reference) and the repository-specific [Wezut change process](<business-suite change process.md>). Historical reports are not a prerequisite for a new task.
 
-## Specification authority
-Direct later human decisions supersede older notes. [business-suite requirements](<business-suite requirements.md>) distinguishes confirmed requirements from proposed design and bounded engineering defaults. The interview snapshot is historical evidence; its statement that implementation has not started must not overwrite later dated implementation reports. Research documents explain recommendations but are not blanket product approvals.
+## Continuing capabilities from retired projects
 
-No deployment, purchases, remote publication, legacy deletion or data migration follows from a proposed architecture or backlog entry. NOTE-010 records the authorized development deployment and initial private upload; NOTE-011 separately authorizes public source release and licensing. NOTE-007/008/009 preserve historical foundation evidence.
-
+Standalone CRM and CocinaCostos are retired. Their ongoing product needs live in [Wezut acquisition and outreach](<business-suite acquisition and outreach.md>) and [Wezut food operations](<business-suite food operations.md>). Website adoption: salad and Wezut integration (Obsidian reference). [Wezut migration](<business-suite migration.md>) separates capability replacement from any later data/service cutover.

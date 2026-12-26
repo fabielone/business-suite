@@ -1,32 +1,41 @@
 ---
 tags: [business-suite, requirements, product]
-updated: 2026-11-17
+updated: 2026-12-26
+aliases: ["Wezut requirements"]
 ---
-# Business Suite requirements
+# Wezut requirements
 
-← [business-suite hub](<business-suite hub.md>) · [business-suite open decisions](<business-suite open decisions.md>) · [business-suite sources and agent handoff](<business-suite sources and agent handoff.md>)
+← [Wezut hub](<business-suite hub.md>) · [Wezut open decisions](<business-suite open decisions.md>) · [Wezut sources and agent handoff](<business-suite sources and agent handoff.md>)
+
+## Product name
+
+**Confirmed (CR-005).** The product is **Wezut** across the browser, desktop and mobile apps, demos and documentation. Existing identifiers remain stable so the rename preserves access to installed profiles, pending work and backups. See [Wezut screens and flows](<business-suite screens and flows.md>).
+
+## Market domains
+
+**Confirmed (CR-004).** One Wezut backend must support multiple independently named web domains. Adding or replacing a staff domain must require only configuration and routing changes. See [Wezut open decisions](<business-suite open decisions.md>) (BS-DEC-001) and [Wezut security privacy and operations](<business-suite security privacy and operations.md>).
 
 ## Status and provenance vocabulary
 **Confirmed** means the current human request or interview explicitly supports the requirement. **Proposed** means a recommended design, not a user-selected policy. **Engineering default** means the bounded initial contract needs a choice to implement safely; it must not settle a wider open question. **Unanswered** means no answer should be inferred. **Deferred implementation** means the requirement remains in the product scope.
 
-Sources: `H-LIC-20261024` authorizes public source, attribution, official-project control and contributions under NOTE-011; `H-DESK-20261024` confirms Windows/macOS desktop now in NOTE-009; `H-OFF-20261023` is the later offline-first/native-app requirement recorded in NOTE-008; `H-PRIOR` is earlier direct human direction from this conversation; `H-20261023` is the earlier NOTE-007 human authorization; `I1` is the canonical discovery record; `I2` is its repository snapshot; `E1` is the initial implementation contract; `R1` is supporting architecture research. Exact links and precedence are in [business-suite sources and agent handoff](<business-suite sources and agent handoff.md>). IDs below remain stable if wording evolves; retain superseded text in a dated decision rather than recycling an ID.
+Sources: `H-LIC-20261024` authorizes public source, attribution, official-project control and contributions under NOTE-011; `H-DESK-20261024` confirms Windows/macOS desktop now in NOTE-009; `H-OFF-20261023` is the later offline-first/native-app requirement recorded in NOTE-008; `H-PRIOR` is earlier direct human direction from this conversation; `H-20261023` is the earlier NOTE-007 human authorization; `I1` is the canonical discovery record; `I2` is its repository snapshot; `E1` is the initial implementation contract; `R1` is supporting architecture research. Exact links and precedence are in [Wezut sources and agent handoff](<business-suite sources and agent handoff.md>). IDs below remain stable if wording evolves; retain superseded text in a dated decision rather than recycling an ID.
 
 ## Confirmed product requirements
 | ID | Requirement | Evidence | Specification owner |
 |---|---|---|---|
-| BS-PROD-001 | Build one custom open-source modular business application | I1 `confirmed.product_direction`, `product_structure_decision` | [business-suite architecture](<business-suite architecture.md>) |
-| BS-PROD-002 | Businesses enable needed modules; users see permitted screens and features within one app | I1 `confirmed.packaging`, `access_requirement` | [business-suite permissions](<business-suite permissions.md>) |
-| BS-PROD-003 | Deliver Android/iOS and Windows/macOS applications alongside browser access; app delivery is part of current scope, not conditional on web-first completion | H-OFF-20261023 supersedes I1 sequencing; H-DESK-20261024 explicitly confirms both desktop platforms now | [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) |
-| BS-PROD-004 | Current operation need not use sales; CRM must be optional | I1 `current_sales_requirement` | [business-suite modules and workflows](<business-suite modules and workflows.md>) |
-| BS-PROD-005 | Eventually replace CRM and CocinaCostos and cover additional operations | H-20261023 / NOTE-007 authorization | [business-suite migration](<business-suite migration.md>) |
-| BS-PROD-006 | Preserve all listed important areas; do not repeatedly ask the user to reduce them to three priorities | I1 `initial_scope`, `prioritization` | [business-suite roadmap](<business-suite roadmap.md>) |
-| BS-PROD-007 | Limit finances to the business; household accounting is excluded | I1 `financial_separation`, `money.household_scope` | [business-suite money and reimbursements](<business-suite money and reimbursements.md>) |
-| BS-PROD-008 | Serve small operators in Mexico first, then support international expansion | H-PRIOR; exact locales/currencies and legal adapters unresolved | [business-suite architecture](<business-suite architecture.md>) |
-| BS-PROD-009 | Preserve a growth path toward larger businesses without forcing small operators into complex workflows | H-PRIOR; readiness criteria must be tested, not assumed | [business-suite roadmap](<business-suite roadmap.md>) |
-| BS-PROD-010 | Make the application offline first because reliable connectivity cannot be assumed | H-OFF-20261023; full scope required, delivered in tested slices | [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>) |
-| BS-PROD-011 | Include Windows and macOS desktop applications now | H-DESK-20261024; platform inclusion resolved, release support/signing details pending | [business-suite desktop applications](<business-suite desktop applications.md>) |
+| BS-PROD-001 | Build one custom open-source modular business application | I1 `confirmed.product_direction`, `product_structure_decision` | [Wezut architecture](<business-suite architecture.md>) |
+| BS-PROD-002 | Businesses enable needed modules; users see permitted screens and features within one app | I1 `confirmed.packaging`, `access_requirement` | [Wezut permissions](<business-suite permissions.md>) |
+| BS-PROD-003 | Deliver Android/iOS and Windows/macOS applications alongside browser access; app delivery is part of current scope, not conditional on web-first completion | H-OFF-20261023 supersedes I1 sequencing; H-DESK-20261024 explicitly confirms both desktop platforms now | [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) |
+| BS-PROD-004 | Current operation need not use sales; CRM must be optional | I1 `current_sales_requirement` | [Wezut modules and workflows](<business-suite modules and workflows.md>) |
+| BS-PROD-005 | Eventually replace CRM and CocinaCostos and cover additional operations | H-20261023 / NOTE-007 authorization | [Wezut migration](<business-suite migration.md>) |
+| BS-PROD-006 | Preserve all listed important areas; do not repeatedly ask the user to reduce them to three priorities | I1 `initial_scope`, `prioritization` | [Wezut roadmap](<business-suite roadmap.md>) |
+| BS-PROD-007 | Limit finances to the business; household accounting is excluded | I1 `financial_separation`, `money.household_scope` | [Wezut money and reimbursements](<business-suite money and reimbursements.md>) |
+| BS-PROD-008 | Serve small operators in Mexico first, then support international expansion | H-PRIOR; exact locales/currencies and legal adapters unresolved | [Wezut architecture](<business-suite architecture.md>) |
+| BS-PROD-009 | Preserve a growth path toward larger businesses without forcing small operators into complex workflows | H-PRIOR; readiness criteria must be tested, not assumed | [Wezut roadmap](<business-suite roadmap.md>) |
+| BS-PROD-010 | Make the application offline first because reliable connectivity cannot be assumed | H-OFF-20261023; full scope required, delivered in tested slices | [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>) |
+| BS-PROD-011 | Include Windows and macOS desktop applications now | H-DESK-20261024; platform inclusion resolved, release support/signing details pending | [Wezut desktop applications](<business-suite desktop applications.md>) |
 
-**Licensing supersession — NOTE-011, 2026-10-24:** the human explicitly authorizes public source with attribution, independent forks and pull requests while retaining control of official merges/releases. AGPL-3.0-only is selected for original project work; copyright notice: 2026 Fabiel (@fabielone). Repository installation and public-visibility verification are tracked in NOTE-011. Contributors retain their own rights and contribute under the same license; third-party terms remain intact. See [business-suite open source and contributions](<business-suite open source and contributions.md>). Working name, commercial positioning, final branding, initial pilot, language policy and broader market promise remain in [business-suite open decisions](<business-suite open decisions.md>). Earlier six-person food examples are architecture fixtures, not evidence that the current five-person test group has a settled food workflow.
+**Licensing supersession — NOTE-011, 2026-10-24:** the human explicitly authorizes public source with attribution, independent forks and pull requests while retaining control of official merges/releases. AGPL-3.0-only is selected for original project work; copyright notice: 2026 Fabiel (@fabielone). Repository installation and public-visibility verification are tracked in NOTE-011. Contributors retain their own rights and contribute under the same license; third-party terms remain intact. See [Wezut open source and contributions](<business-suite open source and contributions.md>). See [Wezut open decisions](<business-suite open decisions.md>) for the name, pilot and language decisions and remaining market questions. Earlier six-person food examples are architecture fixtures, not evidence that the current five-person test group has a settled food workflow.
 
 ## Confirmed operational requirements
 | ID | Requirement | Evidence |
@@ -51,7 +60,7 @@ Sources: `H-LIC-20261024` authorizes public source, attribution, official-projec
 | BS-MONEY-008 | Support customer deposits, partial payments and remaining balances | I1 `money.customer_payments` |
 | BS-MONEY-009 | Direct expense posting does not itself grant reimbursement approval or actual payment authority | I1 `round_two_interpretation.authority_limit` |
 
-Confirmation does not imply full implementation. Timer, trips, real receipt uploads, direct-posting paths and actual reimbursements remain required later capabilities; their absence from E1 is explicitly recorded in [business-suite roadmap](<business-suite roadmap.md>).
+Confirmation does not imply full implementation. Timer, trips, real receipt uploads, direct-posting paths and actual reimbursements remain required later capabilities; their absence from E1 is explicitly recorded in [Wezut roadmap](<business-suite roadmap.md>).
 
 ## Proposed design requirements
 | ID | Proposal | Basis and decision boundary |
@@ -81,16 +90,16 @@ The following are derived design requirements for the confirmed direction, not a
 | BS-OFF-007 | Share command semantics across browser/mobile/desktop while using appropriate local storage | Browser IndexedDB/shell cache; mobile Expo SQLite; desktop Electron persistent profile/IndexedDB; shared engine |
 | BS-OFF-008 | Test connectivity loss, restart, lost acknowledgements, conflicts and revocation per client | Source/build success does not certify a physical device or all offline workflows |
 
-The exact current allowlist and state contract are in [business-suite offline and multiplatform](<business-suite offline and multiplatform.md>). NOTE-008 queues missing-receipt expense submission and job closure; job creation and expense review remain online initially. This is an engineering slice, not a reduction of BS-PROD-010.
+The exact current allowlist and state contract are in [Wezut offline and multiplatform](<business-suite offline and multiplatform.md>). NOTE-008 queues missing-receipt expense submission and job closure; job creation and expense review remain online initially. This is an engineering slice, not a reduction of BS-PROD-010.
 
 ## Initial engineering defaults
 `E1` currently specifies React/Vite, Fastify/TypeScript, PostgreSQL migration files and integer MXN centavos for settled money. It supports a small job and missing-receipt expense review flow. Self-approval is blocked conservatively. No real receipt upload, actual reimbursement payment, full CRM/Resources, time/trips or production sign-in experience is promised by that slice. These are implementation limits, not changes to BS-WORK/BS-MONEY requirements.
 
 ## Outcomes to measure
-Measure owner/worker task completion without assistance, duplicate entry, unresolved expense review, unexplained amounts due, partial reimbursement correctness, and time to identify a job's next action. Define actual events and baselines in [business-suite quality and verification](<business-suite quality and verification.md>). No fabricated time-saved percentage, scale promise or delivery estimate is approved.
+Measure owner/worker task completion without assistance, duplicate entry, unresolved expense review, unexplained amounts due, partial reimbursement correctness, and time to identify a job's next action. Define actual events and baselines in [Wezut quality and verification](<business-suite quality and verification.md>). No fabricated time-saved percentage, scale promise or delivery estimate is approved.
 
 ## Change procedure
-The full step-by-step path for any change is [business-suite change process](<business-suite change process.md>) (adopted 2026-11-17). In short: record a later human answer under its decision ID, date and provenance; update the related requirement and dependent specifications. Preserve historical sources. A research suggestion, implementer's shortcut or demo behavior cannot silently change a confirmed requirement.
+The full step-by-step path for any change is [Wezut change process](<business-suite change process.md>) (adopted 2026-11-17). In short: record a later human answer under its decision ID, date and provenance; update the related requirement and dependent specifications. Preserve historical sources. A research suggestion, implementer's shortcut or demo behavior cannot silently change a confirmed requirement.
 
 ## Desktop derived delivery requirements
 BS-PROD-011 confirms the platforms; the following are engineering requirements for that delivery, not claims of implementation:
@@ -104,7 +113,7 @@ BS-PROD-011 confirms the platforms; the following are engineering requirements f
 | BS-DESKTOP-005 | Do not silently delete unsynced work during app-controlled update/uninstall/reset flows | Detailed installation/retention/recovery policy pending |
 | BS-DESKTOP-006 | Report package, runtime, signing/notarization and update evidence separately | A built target is not a verified release |
 
-[business-suite desktop applications](<business-suite desktop applications.md>) owns platform lifecycle and verification details. No existing financial or offline requirement is removed by adding desktop clients.
+[Wezut desktop applications](<business-suite desktop applications.md>) owns platform lifecycle and verification details. No existing financial or offline requirement is removed by adding desktop clients.
 
 ## Human scope expansion — 2026-10-30, NOTE-013
 The human now explicitly includes household expense sharing, expected/actual contributions and chores with CRM disabled. This supersedes BS-PROD-007's previous household exclusion for household workspaces; business workspaces continue excluding personal portions. At least three configurable scenarios are required: Insignia signage/medium-company CRM, household (with food-business history and an optional food template), and online referrals/recruiter tracking with reusable information and email composition. Templates, modules, role permissions and subscription entitlements are distinct configuration concerns. Preserve records across settings and plan changes. NOTE-013 Configurable CRM money household and referrals (Obsidian reference) owns implementation and evidence.
