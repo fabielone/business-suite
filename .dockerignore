@@ -34,3 +34,7 @@
 !apps/web/src/**
 !apps/web/public/
 !apps/web/public/**
+
+!ops/
+!ops/oracle-staging/
+!ops/oracle-staging/smoke.mjs

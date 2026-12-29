@@ -23,7 +23,7 @@ export const PERMISSIONS = [
   'automations.manage',
   /** Clock yourself in and out. */
   'time.track',
-  /** See everyone's hours, clock others in or out and correct entries with a reason. */
+  /** Review/correct hours in scope. A production lead is restricted to the teams they lead. */
   'time.review',
 ] as const;
 export type Access = (typeof PERMISSIONS)[number];
@@ -52,15 +52,14 @@ export const ROLE_GRANTS: Record<string, Access[]> = {
     'money.submit',
     'money.review',
     'money.pay',
-    'backup.export',
     'time.track',
     'time.review',
   ],
   viewer: ['contacts.read', 'crm.read', 'work.read', 'chores.read', 'referrals.read'],
-  // Production never receives prices. Team leads see all production work; workers only theirs.
+  // A lead gets a worker's baseline. Only explicit team leadership adds record scope.
   lead: [
     'contacts.read',
-    'work.read',
+    'work.read.assigned',
     'work.lead',
     'chores.read',
     'chores.write',
@@ -75,6 +74,9 @@ export function commandAccess(type: string, collection?: unknown): Access {
   if (type.startsWith('contact.') || type.startsWith('company.') || type === 'lead.capture')
     return 'contacts.write';
   if (type.startsWith('deal.')) return 'crm.write';
+  if (type === 'quote.revise') return 'crm.write';
+  if (type === 'quote.accept' || type === 'order.accept') return 'work.assign';
+  if (type === 'order.handover') return 'work.write';
   if (type === 'job.save') return 'work.assign';
   if (type === 'order.release') return 'work.write';
   if (type.startsWith('project.')) return 'work.write';

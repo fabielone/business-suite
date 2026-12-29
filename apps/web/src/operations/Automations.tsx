@@ -12,6 +12,7 @@ import {
   type AutomationTrigger,
 } from '@suite/core/operations';
 import { Badge, Button, Empty, Icon, PageTitle, Panel, Table } from './components';
+import { AutomationAssistant } from './AutomationAssistant';
 import type { PageProps } from './pages';
 
 type Draft = Pick<
@@ -219,6 +220,17 @@ export function Automations(
           </Button>
         }
       />
+      {p.ws.modules.includes('chores') &&
+        p.grants.includes('automations.manage') &&
+        p.grants.includes('chores.write') && (
+          <AutomationAssistant
+            key={p.ws.id}
+            workspace={p.ws}
+            example={p.example}
+            edit={setEditing}
+            describe={(rule) => describe(p, rule)}
+          />
+        )}
       {shown.length ? (
         <div className="op-automation-list">
           {shown.map((rule) => {

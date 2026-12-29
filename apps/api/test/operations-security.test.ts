@@ -139,6 +139,121 @@ describe('operations API security (PGlite, stand-in sign-in service)', () => {
     assert.equal(clock.statusCode, 403, clock.body);
   });
 
+  test('only an owner can bind one active staff record to one account. Matching email grants nothing', async () => {
+    const created = await command(owner, 'contact.save', {
+      name: 'Fictional staff',
+      kind: 'member',
+      email: sales.email,
+      phone: '',
+      url: '',
+      notes: '',
+      company: '',
+    });
+    assert.equal(created.statusCode, 200, created.body);
+    const memberId = created.json().data.contacts[0].id;
+    const link = async (actor: typeof owner, id: string, value: string | null) =>
+      app.inject({
+        method: 'POST',
+        url: '/v2/workspaces/' + space + '/members/link',
+        headers: await bearer(actor),
+        payload: { id, memberId: value },
+      });
+    const detail = async () =>
+      (await app.inject({ url: '/v2/workspaces/' + space, headers: await bearer(sales) })).json();
+    assert.equal((await detail()).memberId, null);
+    assert.equal((await command(sales, 'time.clockIn', { memberId })).statusCode, 403);
+    assert.equal((await link(sales, sales.id, memberId)).statusCode, 403);
+    assert.equal((await link(owner, sales.id, 'absent')).statusCode, 400);
+    assert.equal((await link(owner, sales.id, memberId)).statusCode, 200);
+    assert.equal((await link(owner, viewer.id, memberId)).statusCode, 409);
+    assert.equal((await detail()).memberId, memberId);
+    const list = await app.inject({ url: '/v2/workspaces', headers: await bearer(sales) });
+    assert.equal(list.json().workspaces[0].memberId, memberId);
+    const clock = await command(sales, 'time.clockIn', { memberId });
+    assert.equal(clock.statusCode, 200, clock.body);
+    assert.equal((await link(owner, sales.id, null)).statusCode, 200);
+    assert.equal((await detail()).memberId, null);
+    assert.equal((await detail()).data.timeEntries.length, 0);
+    assert.equal(
+      (await db.query("SELECT id FROM suite_space_audit WHERE payload->>'action'='member.link'"))
+        .rows.length,
+      2,
+    );
+  });
+
+  test('tracking is a short-lived, revocable, single-order view with no identity or money', async () => {
+    const buyer = await command(owner, 'contact.save', { name: 'Buyer', kind: 'customer' });
+    const contactId = buyer.json().data.contacts[0].id;
+    const saved = await command(owner, 'project.save', {
+      title: 'Private title',
+      notes: 'Private remarks',
+      contactId,
+      status: 'planned',
+      amountMinor: 92054,
+      assigneeId: '',
+      due: '2030-07-04',
+    });
+    assert.equal(saved.statusCode, 200, saved.body);
+    const orderId = saved.json().data.projects[0].id;
+    const share = async (user: typeof owner, action: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/v2/workspaces/' + space + '/order-sharing',
+        headers: await bearer(user),
+        payload: { orderId, action },
+      });
+    const track = (token: string, id = space) =>
+      app.inject({ method: 'POST', url: '/v2/tracking/' + id, payload: { token } });
+    assert.equal((await share(sales, 'create')).statusCode, 403);
+    assert.equal((await share(viewer, 'status')).statusCode, 403);
+    const created = await share(owner, 'create');
+    assert.equal(created.statusCode, 200, created.body);
+    const secret = created.json().token;
+    assert.equal((await share(owner, 'status')).json().token, undefined);
+    const rows = await db.query<{ token_hash: string }>(
+      'SELECT token_hash FROM suite_order_shares',
+    );
+    assert.equal(rows.rows[0]!.token_hash, sha(secret));
+    assert.equal((await track(secret, randomUUID())).statusCode, 404);
+    const response = await track(secret);
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(response.json(), {
+      business: 'Example signs',
+      due: '2030-07-04',
+      number: saved.json().data.projects[0].number,
+      status: 'planned',
+      progress: { ordered: 1, fulfilled: 0, accepted: 0, status: 'pending' },
+    });
+    assert.match(String(response.headers['cache-control']), /no-store/);
+    const replacement = (await share(owner, 'create')).json().token;
+    assert.equal((await track(secret)).statusCode, 404);
+    assert.equal((await track(replacement)).statusCode, 200);
+    assert.equal((await share(owner, 'revoke')).statusCode, 200);
+    assert.equal((await track(replacement)).statusCode, 404);
+    const expired = (await share(owner, 'create')).json().token;
+    await db.query("UPDATE suite_order_shares SET expires_at=now()-interval '1 minute'");
+    assert.equal((await track(expired)).statusCode, 404);
+    const internal = await command(owner, 'project.save', {
+      title: 'Internal job',
+      notes: '',
+      contactId: '',
+      status: 'planned',
+      amountMinor: 0,
+      assigneeId: '',
+      due: '',
+    });
+    const internalId = internal
+      .json()
+      .data.projects.find((o: { title: string }) => o.title === 'Internal job').id;
+    const denied = await app.inject({
+      method: 'POST',
+      url: '/v2/workspaces/' + space + '/order-sharing',
+      headers: await bearer(owner),
+      payload: { orderId: internalId, action: 'create' },
+    });
+    assert.equal(denied.statusCode, 404);
+  });
+
   test('imports are refused for roles that cannot create the records', async () => {
     const rows = [
       {
@@ -194,10 +309,32 @@ describe('operations API security (PGlite, stand-in sign-in service)', () => {
     // Other members can still be moved to a new role by invitation.
     assert.equal((await accept(sales, await invite(sales.email, 'finance'))).statusCode, 200);
     assert.equal(await role(sales.id), 'finance');
+    assert.equal(
+      (
+        await app.inject({
+          url: '/v2/workspaces/' + space + '/backup',
+          headers: await bearer(sales),
+        })
+      ).statusCode,
+      403,
+    );
     // Somebody else's invitation is useless even with its secret.
     const forViewer = await invite(viewer.email, 'manager');
     assert.equal((await accept(sales, forViewer)).statusCode, 403);
     assert.equal(await role(viewer.id), 'viewer');
+    const changed = await app.inject({
+      method: 'POST',
+      url: '/v2/workspaces/' + space + '/members',
+      headers: await bearer(owner),
+      payload: { id: viewer.id, role: 'viewer', active: false },
+    });
+    assert.equal(changed.statusCode, 200);
+    assert.equal((await accept(viewer, forViewer)).statusCode, 403);
+    assert.equal(
+      (await app.inject({ url: '/v2/workspaces/' + space, headers: await bearer(viewer) }))
+        .statusCode,
+      403,
+    );
   });
 
   test('sign-in sets a restricted cookie, clears expired sessions and refuses foreign origins', async () => {
@@ -245,6 +382,11 @@ describe('operations API security (PGlite, stand-in sign-in service)', () => {
       headers: { cookie: `suite_session=${value}` },
     });
     assert.equal(me.statusCode, 200, me.body);
+    const switched = await app.inject({
+      url: '/v2/workspaces/' + space,
+      headers: { cookie: `suite_session=${value}`, 'x-wezut-account': sales.id },
+    });
+    assert.equal(switched.statusCode, 401);
     // A page on another site cannot use the signed-in browser to post commands.
     const foreign = await app.inject({
       method: 'POST',

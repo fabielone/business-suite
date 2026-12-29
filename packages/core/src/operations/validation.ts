@@ -9,6 +9,7 @@ import {
   type Workspace,
 } from './types.js';
 import { ensure, sum } from './calculations.js';
+import { validateCommitments } from './commitments.js';
 import { validateReceipt, validateDate } from './commands.js';
 import { parseAutomation, withAutomationCollections } from './automations.js';
 import { isTimeZone } from './teams.js';
@@ -265,9 +266,21 @@ export function validateData(value: unknown): SuiteData {
         );
         validateDate(j.due);
         member(j.assigneeId, r.workspaceId, true);
+        if (j.teamId !== undefined) {
+          const team = d.workspaces
+            .find((w) => w.id === r.workspaceId)!
+            .teams?.find((t) => t.id === j.teamId);
+          ensure(team, 'A job belongs to an unknown team.');
+          if (j.stage !== 'Closed' && !r.archived)
+            ensure(
+              !team.archived && (!j.assigneeId || team.memberIds.includes(j.assigneeId)),
+              'An open job needs an active team and a holder from that team.',
+            );
+        }
       }
     }
   }
+  validateCommitments(d);
   for (const e of d.expenses) {
     ensure(
       text(e.description, 300) &&

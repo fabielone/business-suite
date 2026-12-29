@@ -1,0 +1,85 @@
+.op-quote,
+.op-quote-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 96px;
+}
+.op-quote details summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 8px 0;
+}
+.op-quote-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 160px auto;
+  align-items: end;
+  gap: 12px;
+}
+.op-quote-item label {
+  min-width: 0;
+}
+.op-quote-item button {
+  min-height: var(--control);
+}
+.op-quote-actions,
+.op-quote-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.op-quote-line {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.op-quote-line small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-2);
+}
+.op-quote-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.op-quote-paper {
+  display: none;
+}
+@media (max-width: 760px) {
+  .op-quote-item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+  .op-quote-item label:first-child {
+    grid-column: 1/-1;
+  }
+  .op-quote-item button {
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+}
+@media print {
+  body:has(> .op-quote-paper) > :not(.op-quote-paper) {
+    display: none !important;
+  }
+  body:has(> .op-quote-paper),
+  html:has(.op-quote-paper) {
+    overflow: visible;
+    height: auto;
+  }
+  body > .op-quote-paper {
+    display: block;
+    color: CanvasText;
+    background: Canvas;
+    font:
+      11pt/1.5 system-ui,
+      sans-serif;
+    --border: currentColor;
+    --text-2: currentColor;
+  }
+  .op-quote-paper .op-quote-line {
+    break-inside: avoid;
+  }
+}

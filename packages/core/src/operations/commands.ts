@@ -23,6 +23,7 @@ import {
   PRODUCTION_STAGES,
 } from './types.js';
 import { orderJobs, isReleased } from './production.js';
+import { createQuote, quoteTotal, recordAcceptance, recordHandoff } from './commitments.js';
 import {
   normalizeLead,
   leadError,
@@ -901,6 +902,11 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
           ws!.stages.find((s) => s.id === stageId)?.outcome === 'won',
           'A converted opportunity must retain its won outcome.',
         );
+      if (existing?.quotes?.length)
+        ensure(
+          existing.contactId === p.contactId,
+          'A quoted project must keep its original customer.',
+        );
       const fields = {
         title: string(p, 'title', 200, true),
         contactId: contact(data, p.contactId, wsId),
@@ -919,11 +925,63 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
       summary = `Saved opportunity ${fields.title}`;
       break;
     }
+    case 'quote.revise':
+    case 'quote.accept': {
+      requireModule('crm');
+      const deal = own(data.deals, p.id, wsId);
+      ensure(deal.contactId, 'Choose a customer on the project before quoting.');
+      const customer = own(data.contacts, deal.contactId, wsId);
+      const quotes = deal.quotes ?? [];
+      const latest = quotes.at(-1);
+      if (command.type === 'quote.revise') {
+        ensure(
+          !latest?.acceptance ||
+            data.projects.some(
+              (order) =>
+                order.workspaceId === wsId &&
+                order.dealId === deal.id &&
+                order.commitment?.id === latest.id,
+            ),
+          'Create the order for the accepted quote before preparing another offer.',
+        );
+        const quote = createQuote(deal, ws!.currency, customer.name, p, command.id, now);
+        deal.quotes = [...quotes, quote];
+        summary = `Saved quote revision ${quote.revision} for ${deal.title}`;
+      } else {
+        ensure(
+          latest && latest.id === p.quoteId,
+          'Review the latest quote before accepting.',
+          'CONFLICT',
+        );
+        ensure(!latest.acceptance, 'This quote was already accepted.', 'CONFLICT');
+        latest.acceptance = recordAcceptance(p, now);
+        summary = `Recorded customer acceptance of revision ${latest.revision} for ${deal.title}`;
+      }
+      touch(deal);
+      break;
+    }
     case 'deal.convert': {
       // A Project (deal) can lead to several Orders; each is an explicit human action.
       requireModule('crm');
       requireModule('work');
       const deal = own(data.deals, p.id, wsId);
+      const offer = deal.quotes?.at(-1);
+      ensure(
+        offer?.acceptance && offer.id === p.quoteId,
+        'Choose the latest accepted quote to create an order.',
+      );
+      ensure(
+        !data.projects.some(
+          (o) => o.workspaceId === wsId && o.dealId === deal.id && o.commitment?.id === offer.id,
+        ),
+        'This quote already has an order.',
+        'CONFLICT',
+      );
+      ensure(
+        p.amountMinor === undefined && p.lines === undefined && p.contactId === undefined,
+        'The accepted offer fixes the customer, items and price.',
+      );
+      own(data.contacts, offer.contactId, wsId);
       const won = ws!.stages.find((s) => s.outcome === 'won');
       ensure(won, 'Add a won pipeline stage first.');
       // The payload id names the deal, so the order takes the command id.
@@ -936,21 +994,42 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
       deal.stageId = won.id;
       if (!deal.projectId) deal.projectId = orderId;
       touch(deal);
-      const title = p.title === undefined ? deal.title : string(p, 'title', 200, true);
+      const title = p.title === undefined ? offer.title : string(p, 'title', 200, true);
+      const due = date(p.due);
       data.projects.push({
         ...base(orderId),
         title,
-        contactId: deal.contactId,
-        amountMinor: p.amountMinor === undefined ? deal.amountMinor : amount(p.amountMinor, true),
-        due: deal.due,
-        notes: deal.notes,
+        contactId: offer.contactId,
+        commitment: structuredClone(offer),
+        amountMinor: quoteTotal(offer.lines),
+        due,
+        notes: '',
         status: 'planned',
         dealId: deal.id,
         assigneeId: '',
         number: nextOrderNumber(),
-        jobs: [newJob(`${orderId}-job-1`, 'Production', '', deal.due, false)],
+        jobs: [newJob(`${orderId}-job-1`, 'Production', '', due, false)],
       });
-      summary = `Created order for ${deal.title}`;
+      summary = `Created order for ${deal.title} from quote revision ${offer.revision}`;
+      break;
+    }
+    case 'order.handover':
+    case 'order.accept': {
+      requireModule('work');
+      const order = own(data.projects, p.id, wsId);
+      ensure(order.contactId, 'Choose a customer before recording a handover.');
+      ensure(isReleased(order), 'Release the order before recording a handover.');
+      if (command.type === 'order.handover') {
+        recordHandoff(order, p, command.id, now);
+        summary = `Recorded handover of ${order.handoffs!.at(-1)!.quantity} on ${order.title}`;
+      } else {
+        const handoff = order.handoffs?.find((h) => h.id === p.handoffId);
+        ensure(handoff, 'Choose a handover on this order.', 'NOT_FOUND');
+        ensure(!handoff.acceptance, 'Acceptance was already recorded.', 'CONFLICT');
+        handoff.acceptance = recordAcceptance(p, now);
+        summary = `Recorded customer acceptance of handover ${handoff.id} on ${order.title}`;
+      }
+      touch(order);
       break;
     }
     case 'order.release': {
@@ -989,9 +1068,18 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
       ensure(fields.assigneeId !== 'pool', 'Assign a team member.');
       const existing = p.jobId ? jobs.find((j) => j.id === p.jobId) : undefined;
       if (p.jobId) ensure(existing, 'The selected job is unavailable.', 'NOT_FOUND');
+      // A reassignment from an existing automation must keep the job's team.
+      const teamId = p.teamId === undefined ? existing?.teamId : text(p.teamId, 'Team', 120);
+      const team = teamOf(ws, teamId);
+      ensure(!teamId || (team && !team.archived), 'Choose an active team.');
+      ensure(
+        !team || !fields.assigneeId || team.memberIds.includes(fields.assigneeId),
+        'Assign a member of the selected team or leave the job available to claim.',
+      );
       if (existing) Object.assign(existing, fields);
       else {
         ensure(jobs.length < 20, 'An order can have at most 20 jobs.');
+        if (order.status === 'completed') order.status = 'active';
         const jobId = `${order.id}-job-${command.id}`;
         jobs.push(
           newJob(
@@ -1004,10 +1092,47 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
           ),
         );
       }
+      const updated = existing ?? jobs[jobs.length - 1]!;
+      if (teamId) updated.teamId = teamId;
+      else delete updated.teamId;
       order.jobs = jobs;
       touch(order);
       auditRecordId = order.id;
       summary = `Saved job ${fields.name} for ${order.title}`;
+      break;
+    }
+    case 'job.claim':
+    case 'job.unclaim': {
+      requireModule('work');
+      const order = own(data.projects, p.orderId, wsId);
+      const jobs = orderJobs(order).map((j) => ({ ...j }));
+      const job = jobs.find((j) => j.id === p.jobId);
+      ensure(job, 'The selected job is unavailable.', 'NOT_FOUND');
+      const team = teamOf(ws, job.teamId);
+      ensure(team && !team.archived, 'Choose an active team job.');
+      ensure(job.stage !== 'Closed' && order.status !== 'completed', 'This job is closed.');
+      if (command.type === 'job.claim') {
+        const holder = member(data, p.memberId, wsId);
+        ensure(
+          team.memberIds.includes(holder),
+          'Only a team member can claim this job.',
+          'ACTION_DENIED',
+        );
+        ensure(
+          !job.assigneeId,
+          'Someone already claimed this job. Refresh your work.',
+          'ALREADY_CLAIMED',
+        );
+        job.assigneeId = holder;
+        summary = `${memberName(holder)} claimed ${order.title} / ${job.name}`;
+      } else {
+        ensure(job.assigneeId, 'Nobody holds this job.', 'CONFLICT');
+        job.assigneeId = '';
+        summary = `Returned ${order.title} / ${job.name} to ${team.name}`;
+      }
+      order.jobs = jobs;
+      touch(order);
+      auditRecordId = order.id;
       break;
     }
     case 'job.move': {
@@ -1018,11 +1143,18 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
       ensure(job, 'The selected job is unavailable.', 'NOT_FOUND');
       const stage = choice(p.stage, PRODUCTION_STAGES, 'production stage');
       ensure(
-        isReleased(order) ? stage !== 'Awaiting release' : stage === 'Awaiting release',
+        isReleased(order) && stage !== 'Awaiting release',
         isReleased(order)
           ? 'A released order cannot return to awaiting release.'
           : 'Release the order into production first: deposit received or manager approval.',
       );
+      if (job.teamId && stage !== 'Closed') {
+        const team = teamOf(ws, job.teamId);
+        ensure(
+          team && !team.archived && (!job.assigneeId || team.memberIds.includes(job.assigneeId)),
+          'Reassign the job to an active team before reopening it.',
+        );
+      }
       job.stage = stage;
       order.jobs = jobs;
       auditRecordId = order.id;
@@ -1041,6 +1173,13 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
           amountMinor >= projectMoney(data, existing.id).received,
           'Agreed value cannot be lower than the money already collected.',
         );
+      if (existing?.commitment || existing?.handoffs?.length)
+        ensure(
+          amountMinor === existing.amountMinor &&
+            existing.contactId === p.contactId &&
+            existing.title === p.title,
+          'The customer, title and agreed value are locked after acceptance or handover.',
+        );
       const fields = {
         title: string(p, 'title', 200, true),
         contactId: contact(data, p.contactId, wsId),
@@ -1051,12 +1190,8 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
         assigneeId: member(data, p.assigneeId, wsId, true),
       };
       ensure(
-        fields.status === 'planned' || (existing && isReleased(existing)),
-        'Release the order into production before starting it.',
-      );
-      ensure(
-        fields.status !== 'planned' || !existing || !existing.release,
-        'A released order cannot return to planned.',
+        fields.status === (existing?.status ?? 'planned'),
+        'Release the order into production and update its jobs to change work status.',
       );
       if (existing) {
         Object.assign(existing, fields);
@@ -1254,7 +1389,7 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
       const existing = p.id ? own(data.tasks, p.id, wsId) : undefined;
       const assigneeId = member(data, p.assigneeId, wsId, true);
       ensure(assigneeId !== 'pool', 'Choose a workspace member.');
-      const teamId = p.teamId ? text(p.teamId, 'Team', 120, true) : '';
+      const teamId = p.teamId === undefined ? existing?.teamId : text(p.teamId, 'Team', 120);
       const team = teamOf(ws, teamId);
       ensure(!teamId || (team && !team.archived), 'Choose an active team.');
       ensure(
@@ -1264,7 +1399,10 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
       const fields = {
         title: string(p, 'title', 200, true),
         assigneeId,
-        projectId: project(data, p.projectId, wsId),
+        projectId:
+          p.projectId === undefined
+            ? (existing?.projectId ?? '')
+            : project(data, p.projectId, wsId),
         due: date(p.due),
         notes: string(p, 'notes', 10000),
         recurrence: choice(
@@ -1448,6 +1586,28 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
         'Alert after 1 to 23 business hours, or 1 to 5 business days.',
       );
       const alert = { amount: a.amount, unit };
+      if (existing) {
+        const removed = (id: string) => Boolean(id) && !memberIds.includes(id);
+        ensure(
+          !data.tasks.some(
+            (t) =>
+              t.workspaceId === wsId &&
+              !t.archived &&
+              !t.done &&
+              t.teamId === existing.id &&
+              removed(t.assigneeId),
+          ) &&
+            !data.projects.some(
+              (o) =>
+                o.workspaceId === wsId &&
+                !o.archived &&
+                orderJobs(o).some(
+                  (j) => j.teamId === existing.id && j.stage !== 'Closed' && removed(j.assigneeId),
+                ),
+            ),
+          'Reassign or return open team tasks and jobs before removing their holder.',
+        );
+      }
       if (existing) Object.assign(existing, { name, memberIds, leadIds, alert });
       else {
         ensure(activeTeams(ws).length < 20, 'A workspace can have at most 20 teams.');
@@ -1469,6 +1629,15 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
           (t) => t.workspaceId === wsId && t.teamId === team.id && !t.done && !t.archived,
         ),
         `Move or finish the open tasks of ${team.name} first.`,
+      );
+      ensure(
+        !data.projects.some(
+          (o) =>
+            o.workspaceId === wsId &&
+            !o.archived &&
+            orderJobs(o).some((j) => j.teamId === team.id && j.stage !== 'Closed'),
+        ),
+        `Move or finish the open jobs of ${team.name} first.`,
       );
       team.archived = true;
       auditRecordId = team.id;
@@ -1824,6 +1993,15 @@ function apply(original: SuiteData, command: Command, now: string, depth: number
         );
       if (key === 'automations' && archived)
         cancelWaiting(data, row.id, now, 'The automation was archived.');
+      if (key === 'projects' && !archived)
+        for (const job of orderJobs(row as Project)) {
+          if (!job.teamId || job.stage === 'Closed') continue;
+          const team = teamOf(ws, job.teamId);
+          ensure(
+            team && !team.archived && (!job.assigneeId || team.memberIds.includes(job.assigneeId)),
+            'Restore the original team assignment before restoring this order.',
+          );
+        }
       row.archived = archived;
       touch(row);
       summary = `${archived ? 'Archived' : 'Restored'} ${key} record (history retained)`;

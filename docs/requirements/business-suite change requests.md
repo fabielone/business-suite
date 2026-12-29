@@ -1,6 +1,6 @@
 ---
 tags: [business-suite, process, backlog]
-updated: 2026-12-26
+updated: 2026-12-29
 aliases: ["Wezut change requests"]
 ---
 # Wezut change requests
@@ -24,6 +24,7 @@ Status values: New → Clarifying → Specified → In task → Done / Dropped.
 | CR-002 | 2026-11-17 | "a way to import data would be good i do not need to imort data from those apps necessarily" | Import | In task: projects and orders built, awaiting review | [Wezut API and integrations · Data import](<business-suite API and integrations.md#data-import>) | NOTE-019 (Obsidian reference) |
 | CR-004 | 2026-12-23 | Support separate domains for different markets and industries. | Wezut hosting and invitation links | In task | [Wezut open decisions](<business-suite open decisions.md>) BS-DEC-001 · [Wezut security privacy and operations](<business-suite security privacy and operations.md>) | NOTE-025 (Obsidian reference) |
 | CR-005 | 2026-12-26 | Rename the product to Wezut and update the Obsidian notes. | Product name and documentation | In task | [Wezut open decisions](<business-suite open decisions.md>) BS-DEC-001 · [Wezut screens and flows](<business-suite screens and flows.md>) | NOTE-026 (Obsidian reference) |
+| CR-006 | 2026-12-29 | Implement the first production-ready Wezut app and backend. Prioritize people, Order workflows and AI-assisted business configuration. | Product and release | In task | [business-suite open decisions](<business-suite open decisions.md>) BS-DEC-035 | NOTE-027 Wezut first release (Obsidian reference) |
 
 ## Writing a useful request
 - **Where:** screen or step, for example "Pipeline card" or "Releasing an Order".

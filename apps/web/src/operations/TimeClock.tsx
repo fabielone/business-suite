@@ -84,8 +84,10 @@ export function TimeClock(p: PageProps) {
   const now = useNow();
   const nowIso = new Date(now).toISOString();
   const { today, week } = periods(now);
-  const self = actorScope(p.data, p.ws.id, p.actor).mine[0] ?? '';
-  const reviewer = p.grants.includes('time.review');
+  const scope = actorScope(p.data, p.ws.id, p.actor);
+  const self = scope.mine[0] ?? '';
+  const lead = p.grants.includes('work.lead') && !p.grants.includes('work.read');
+  const reviewer = p.grants.includes('time.review') && (!lead || scope.ledTeams.length > 0);
   const entries = (p.data.timeEntries ?? [])
     .filter((e) => e.workspaceId === p.ws.id && !e.archived)
     .sort((a, b) => b.start.localeCompare(a.start));
@@ -150,7 +152,11 @@ export function TimeClock(p: PageProps) {
         ),
     });
   const people = p.data.contacts.filter(
-    (c) => c.workspaceId === p.ws.id && c.kind === 'member' && !c.archived,
+    (c) =>
+      c.workspaceId === p.ws.id &&
+      c.kind === 'member' &&
+      !c.archived &&
+      (!lead || scope.ledMembers.includes(c.id)),
   );
   const onClock = entries.filter((e) => !e.end);
   const mine = entries.filter((e) => e.memberId === self);
@@ -167,7 +173,7 @@ export function TimeClock(p: PageProps) {
       />
       {canTrack && !self && (
         <Empty title="Your sign-in is not linked to a team member">
-          Ask a manager to add you in People as a team member with the email you sign in with.
+          Ask the workspace owner to link your account to your team member record in Settings.
         </Empty>
       )}
       {canTrack && self && (
@@ -308,7 +314,7 @@ export function TimeClock(p: PageProps) {
           </Table>
         </Panel>
       )}
-      <Panel title={reviewer ? 'All shifts' : 'Your shifts'}>
+      <Panel title={reviewer ? (lead ? 'Team shifts' : 'All shifts') : 'Your shifts'}>
         {(reviewer ? entries : mine).length ? (
           <Table
             headings={[

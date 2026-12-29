@@ -233,10 +233,21 @@ test('guardrails: no won/lost moves, no release, no money; failures leave the pe
     ],
   });
   const orders = next.projects.length;
-  next = act(next, as('manager'), 'deal.convert', {
-    id: deal(next, 'Reception signage').id,
-    title: 'Phase 3',
+  const sale = deal(next, 'Reception signage');
+  next = act(next, as('manager'), 'quote.revise', {
+    id: sale.id,
+    previousQuoteId: sale.quotes!.at(-1)!.id,
+    lines: [{ description: 'Phase 3', quantity: 1, unitMinor: 150000 }],
+    terms: 'Includes delivery.',
   });
+  const quoteId = deal(next, 'Reception signage').quotes!.at(-1)!.id;
+  next = act(next, as('manager'), 'quote.accept', {
+    id: sale.id,
+    quoteId,
+    by: 'Example client',
+    evidence: 'Signed offer',
+  });
+  next = act(next, as('manager'), 'deal.convert', { id: sale.id, title: 'Phase 3', quoteId });
   assert.equal(next.projects.length, orders + 1);
   const created = next.projects.at(-1)!;
   assert.equal(orderJobs(created)[0]!.stage, 'Awaiting release');

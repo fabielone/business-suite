@@ -16,6 +16,7 @@ export type User = { id: string; email: string; name: string };
 export type WorkspaceEntry = {
   workspace: Workspace;
   role: string;
+  memberId?: string | null;
   grants: Access[];
 };
 export class RequestError extends Error {
@@ -27,15 +28,24 @@ export class RequestError extends Error {
     super(message);
   }
 }
+let currentAccount: string | undefined;
+export function bindAccount(id?: string) {
+  currentAccount = id;
+}
 export const API = import.meta.env.VITE_SUITE_API_BASE || '/sharedapi';
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(API + '/v2' + path, {
       method: body === undefined ? 'GET' : 'POST',
-      credentials: 'include',
+      credentials: path.startsWith('/tracking/') ? 'omit' : 'include',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
       headers: {
         Accept: 'application/json',
+        ...(currentAccount && (path.startsWith('/workspaces') || path.startsWith('/invitations'))
+          ? { 'X-Wezut-Account': currentAccount }
+          : {}),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -55,7 +65,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     throw new RequestError(
       response.status,
       'SERVER_UNAVAILABLE',
-      'This server has not loaded the new workspace API yet. You can explore the examples while deployment is completed.',
+      'The workspace service is unavailable. Check your connection or contact the administrator.',
     );
   }
   if (!response.ok)

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { buildApp } from '../../apps/api/src/app.js';
-import { PostgresDatabase, migrate } from '../../apps/api/src/database.js';
+import { PostgresDatabase, migrate, verifyRuntimeSchema } from '../../apps/api/src/database.js';
 import { DEMO_IDS as ids, seedDemo } from '../../apps/api/src/demo-fixtures.js';
 
 // Deliberately opt-in: this uses real connections and writes invented data to an
@@ -196,11 +197,17 @@ try {
   await admin.exec(`
     REVOKE CREATE ON SCHEMA public FROM PUBLIC;
     GRANT USAGE ON SCHEMA public TO ${runtimeRole};
-    GRANT SELECT ON suite_schema_migrations,suite_users,businesses,memberships,membership_grants,business_modules TO ${runtimeRole};
-    GRANT SELECT,INSERT,UPDATE ON jobs,expenses,command_receipts TO ${runtimeRole};
-    GRANT SELECT,INSERT ON job_assignments TO ${runtimeRole};
-    GRANT INSERT ON audit_events TO ${runtimeRole};
   `);
+  // Exercise exactly the intended runtime permissions on the fresh disposable DB.
+  const grants = await readFile(
+    new URL('../../ops/oracle-staging/grants.sql', import.meta.url),
+    'utf8',
+  );
+  await admin.exec(grants.replaceAll('business_suite_runtime', () => runtimeRole));
+  await verifyRuntimeSchema(runtime);
+  await admin.query('REVOKE INSERT ON suite_order_shares FROM ' + runtimeRole);
+  await assert.rejects(verifyRuntimeSchema(runtime), /restricted API grants/);
+  await admin.query('GRANT INSERT ON suite_order_shares TO ' + runtimeRole);
   await seedDemo(admin);
   for (const actor of [ids.manager, ids.worker, ids.otherWorker, ids.outsider])
     tokens.set(actor, await token(actor));
@@ -488,6 +495,70 @@ try {
     'BUSINESS_ACCESS_DENIED',
   );
   done('expense review race, self-approval denial and immediate module/membership revocation');
+  phase = 'authenticated workspaces with the deployment grants';
+  const space = randomUUID(),
+    other = randomUUID();
+  const actor = { authorization: 'Bearer ' + (await token(randomUUID())) };
+  const apiPost = (url: string, payload: Record<string, unknown>) =>
+    app.inject({ method: 'POST', url, headers: actor, payload });
+  expectStatus(
+    await apiPost('/v2/workspaces', { id: space, name: 'Fictional crew', preset: 'signage' }),
+    200,
+  );
+  expectStatus(
+    await app.inject({
+      url: '/v2/workspaces/' + space,
+      headers: { authorization: 'Bearer ' + (await token(randomUUID())) },
+    }),
+    403,
+  );
+  const route = '/v2/workspaces/' + space;
+  const contactId = randomUUID();
+  expectStatus(
+    await apiPost(route + '/commands', {
+      id: contactId,
+      workspaceId: space,
+      type: 'contact.save',
+      payload: { name: 'Example customer', kind: 'customer' },
+    }),
+    200,
+  );
+  const make = {
+    id: randomUUID(),
+    workspaceId: space,
+    type: 'project.save',
+    payload: {
+      title: 'Internal job title',
+      notes: 'Internal notes',
+      amountMinor: 1729,
+      contactId,
+      assigneeId: '',
+      due: '',
+      status: 'planned',
+    },
+  };
+  const [one, two] = await Promise.all([
+    apiPost(route + '/commands', make),
+    apiPost(route + '/commands', make),
+  ]);
+  expectStatus(one, 200);
+  expectStatus(two, 200);
+  assert.equal(two.json().data.projects.length, 1);
+  const orderId = one.json().data.projects[0].id;
+  const shared = await apiPost(route + '/order-sharing', { orderId, action: 'create' });
+  expectStatus(shared, 200);
+  const key = shared.json().token;
+  const track = (id: string) =>
+    app.inject({ url: '/v2/tracking/' + id, method: 'POST', payload: { token: key } });
+  const tracked = await track(space);
+  expectStatus(tracked, 200);
+  assert.equal(tracked.json().progress.ordered, 1);
+  assert.doesNotMatch(tracked.body, /Internal|1729/);
+  expectStatus(await track(other), 404);
+  assert.equal((await runtime.query('SELECT * FROM suite_order_shares')).rows.length, 0);
+  expectStatus(await apiPost(route + '/order-sharing', { orderId, action: 'revoke' }), 200);
+  expectStatus(await track(space), 404);
+  done('workspace isolation, concurrent command replay, scoped tracking and revocation');
   console.log(
     `Real PostgreSQL verification complete: ${passed} groups passed. Dispose of the dedicated test database and test login.`,
   );

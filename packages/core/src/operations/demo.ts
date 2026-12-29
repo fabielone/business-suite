@@ -1,5 +1,6 @@
 import { emptyData, type SuiteData } from './types.js';
 import { executeCommand } from './commands.js';
+import { exampleOrder } from './exampleOrder.js';
 
 /**
  * The people of the demo company. Each signs in (in the browser demo only) with the role
@@ -265,7 +266,10 @@ export function demoData(now = new Date().toISOString()): SuiteData {
     due,
     'Example: illuminated lettering, site visit and installation.',
   );
-  const job = run('insignia', 'deal.convert', { id: d });
+  const job = exampleOrder(
+    run,
+    data.deals.find((deal) => deal.id === d)!,
+  );
   const expense = run('insignia', 'expense.add', {
     description: 'Acrylic and mounting supplies',
     amountMinor: 420000,
@@ -302,14 +306,21 @@ export function demoData(now = new Date().toISOString()): SuiteData {
     notes: 'Example: mount at reception.',
   });
   run('insignia', 'job.move', { orderId: job, jobId: `${job}-job-1`, stage: 'Fabrication' });
-  run('insignia', 'deal.convert', {
-    id: d,
-    title: 'Reception signage – phase 2',
-    amountMinor: 900000,
-  });
+  exampleOrder(
+    run,
+    data.deals.find((deal) => deal.id === d)!,
+    'Reception signage – phase 2',
+    900000,
+  );
   // A second order released by a manager, waiting in Design with the designer.
   const school1 = deal('Classroom door signs', principal, 1560000, 'won', due);
-  const order2 = run('insignia', 'deal.convert', { id: school1 });
+  const order2 = exampleOrder(
+    run,
+    data.deals.find((item) => item.id === school1)!,
+    'Classroom door signs',
+    1560000,
+    24,
+  );
   run('insignia', 'order.release', {
     id: order2,
     basis: 'manager',

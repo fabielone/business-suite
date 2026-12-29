@@ -17,6 +17,7 @@ import {
 } from '@suite/core/operations';
 import {
   api,
+  bindAccount,
   samples,
   sampleCommand,
   sampleEntries,
@@ -97,6 +98,7 @@ const PAGE_NAMES: Record<string, string> = {
  * Demo account only: sign in as each fictional person, seeing exactly what the server
  * projection would give their role. Never used with a real sign-in.
  */
+type Download = { data: SuiteData; grants: Access[]; role: string; memberId: string | null };
 const VIEW_AS: Record<string, { label: string; name: string; email: string; role: string }> =
   Object.fromEntries(
     DEMO_PEOPLE.map((p) => [
@@ -109,7 +111,9 @@ const VIEW_AS: Record<string, { label: string; name: string; email: string; role
       },
     ]),
   );
+const examplesAllowed = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const demoRequested = () => {
+  if (!examplesAllowed) return false;
   const q = new URLSearchParams(location.search);
   return q.get('examples') === '1' || q.get('demo') === '1';
 };
@@ -209,6 +213,14 @@ export function OperationsApp() {
     setMobileSearch(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
+  function downloaded(result: Download): WorkspaceEntry {
+    return {
+      workspace: result.data.workspaces[0]!,
+      role: result.role,
+      grants: result.grants,
+      memberId: result.memberId ?? null,
+    };
+  }
   async function persist(confirmed: SuiteData, queue: Pending[], selected = entry) {
     if (vault && user && selected)
       await vault.save({
@@ -232,15 +244,14 @@ export function OperationsApp() {
     setPage('overview');
     try {
       const result = isExample
-        ? { data: await samples(), grants: ROLE_GRANTS.owner!, role: 'owner' }
-        : await api<{ data: SuiteData; grants: Access[]; role: string }>(
-            `/workspaces/${selected.workspace.id}`,
-          );
+        ? { data: await samples(), grants: ROLE_GRANTS.owner!, role: 'owner', memberId: null }
+        : await api<Download>(`/workspaces/${selected.workspace.id}`);
       if (activeId.current !== selected.workspace.id) return;
       const current = {
         workspace: result.data.workspaces.find((w) => w.id === selected.workspace.id)!,
         grants: result.grants,
         role: result.role,
+        memberId: result.memberId,
       };
       setData(result.data);
       setEntry(current);
@@ -283,6 +294,7 @@ export function OperationsApp() {
     const result = await api<{ user: User; workspaces: WorkspaceEntry[] }>('/workspaces');
     setUser(result.user);
     userRef.current = result.user;
+    bindAccount(result.user.id);
     setEntries(result.workspaces);
     const chosen =
       result.workspaces.find((e) => e.workspace.id === activeId.current) ??
@@ -307,6 +319,7 @@ export function OperationsApp() {
           if (!mounted) return;
           setUser(result.user);
           userRef.current = result.user;
+          bindAccount(result.user.id);
           await reload(false);
         }
       } catch (e) {
@@ -346,7 +359,7 @@ export function OperationsApp() {
       if (document.visibilityState !== 'visible' || pendingRef.current.length || form || busy)
         return;
       const wsId = activeId.current;
-      void api<{ data: SuiteData; grants: Access[]; role: string }>(`/workspaces/${wsId}`)
+      void api<Download>(`/workspaces/${wsId}`)
         .then(async (r) => {
           if (
             activeId.current !== wsId ||
@@ -355,14 +368,10 @@ export function OperationsApp() {
           )
             return;
           setData(r.data);
-          setEntry({
-            workspace: r.data.workspaces[0]!,
-            grants: r.grants,
-            role: r.role,
-          });
+          setEntry(downloaded(r));
           setLastDownloaded(new Date().toISOString());
           setOffline(false);
-          await persist(r.data, []);
+          await persist(r.data, [], downloaded(r));
         })
         .catch((e) => {
           if (e instanceof RequestError && [401, 403].includes(e.status)) {
@@ -389,19 +398,24 @@ export function OperationsApp() {
       for (const item of [...remaining]) {
         if (item.state !== 'queued') break;
         try {
-          const result = await api<{
-            data: SuiteData;
-            grants: Access[];
-            role: string;
-          }>(`/workspaces/${entry.workspace.id}/commands`, item.command);
+          const result = await api<Download>(
+            `/workspaces/${entry.workspace.id}/commands`,
+            item.command,
+          );
           latest = result.data;
           remaining = remaining.filter((q) => q.command.id !== item.command.id);
-          await persist(latest, remaining);
+          await persist(latest, remaining, downloaded(result));
+          setEntry(downloaded(result));
           pendingRef.current = remaining;
           setPending(remaining);
           setData(latest);
         } catch (e) {
-          if (e instanceof RequestError && e.status >= 400 && e.status < 500) {
+          if (
+            e instanceof RequestError &&
+            e.status >= 400 &&
+            e.status < 500 &&
+            ![401, 408, 429].includes(e.status)
+          ) {
             item.state = e.status === 409 ? 'conflict' : 'rejected';
             item.error = e.message;
             remaining = remaining.map((q) => (q.command.id === item.command.id ? item : q));
@@ -414,18 +428,10 @@ export function OperationsApp() {
         }
       }
       if (!remaining.length) {
-        const result = await api<{
-          data: SuiteData;
-          grants: Access[];
-          role: string;
-        }>(`/workspaces/${entry.workspace.id}`);
-        await persist(result.data, []);
+        const result = await api<Download>(`/workspaces/${entry.workspace.id}`);
+        await persist(result.data, [], downloaded(result));
         setData(result.data);
-        setEntry({
-          workspace: result.data.workspaces[0]!,
-          grants: result.grants,
-          role: result.role,
-        });
+        setEntry(downloaded(result));
         setLastDownloaded(new Date().toISOString());
         setOffline(false);
         notify('Workspace is up to date.');
@@ -481,6 +487,11 @@ export function OperationsApp() {
             ...item.command,
             expectedRevision: undefined,
           });
+      authorizeCommand(projected, command, {
+        grants: entry.grants,
+        email: user?.email ?? '',
+        memberId: entry.memberId ?? null,
+      });
       executeCommand(projected, { ...command, expectedRevision: undefined });
       const next = [...pendingRef.current, { command, state: 'queued' as const }];
       await persist(data, next);
@@ -493,14 +504,10 @@ export function OperationsApp() {
       return;
     }
     try {
-      const result = await api<{
-        data: SuiteData;
-        grants: Access[];
-        role: string;
-      }>(`/workspaces/${entry.workspace.id}/commands`, command);
+      const result = await api<Download>(`/workspaces/${entry.workspace.id}/commands`, command);
       // If local persistence fails after a server success, preserve the command for idempotent retry.
       try {
-        await persist(result.data, []);
+        await persist(result.data, [], downloaded(result));
       } catch {
         if (vault) {
           await stage();
@@ -509,17 +516,9 @@ export function OperationsApp() {
       }
       revisionRef.current = result.data.revision;
       setData(result.data);
-      setEntry({
-        workspace: result.data.workspaces[0]!,
-        grants: result.grants,
-        role: result.role,
-      });
+      setEntry(downloaded(result));
       setEntries((v) =>
-        v.map((e) =>
-          e.workspace.id === entry.workspace.id
-            ? { ...e, workspace: result.data.workspaces[0]! }
-            : e,
-        ),
+        v.map((e) => (e.workspace.id === entry.workspace.id ? downloaded(result) : e)),
       );
       notify('Saved to the shared workspace.');
     } catch (e) {
@@ -541,6 +540,7 @@ export function OperationsApp() {
         setVault(next);
         setUser(doc.user);
         userRef.current = doc.user;
+        bindAccount(doc.user.id);
         setEntry(doc.entry);
         setEntries([doc.entry]);
         setData(doc.confirmed);
@@ -558,6 +558,7 @@ export function OperationsApp() {
         );
         setUser(result.user);
         userRef.current = result.user;
+        bindAccount(result.user.id);
         if (invitation.current && !name)
           await api('/invitations/accept', { token: invitation.current });
         if (invitation.current) {
@@ -577,7 +578,15 @@ export function OperationsApp() {
   async function signOut() {
     setBusy(true);
     try {
-      if (!example && !offline) await api('/auth/logout', {});
+      let closed = example;
+      if (!example && !offline) {
+        try {
+          await api('/auth/logout', {});
+          closed = true;
+        } catch {
+          /* Lock locally even when the remote session is unreachable. */
+        }
+      }
       localStorage.setItem('suite-device-locked', 'true');
       vault?.lock();
       setVault(null);
@@ -586,6 +595,7 @@ export function OperationsApp() {
       setEntries([]);
       setUser(null);
       userRef.current = null;
+      bindAccount();
       setPending([]);
       pendingRef.current = [];
       activeId.current = '';
@@ -595,7 +605,11 @@ export function OperationsApp() {
         history.replaceState(null, '', location.pathname);
         setExample(false);
       }
-      notify('Signed out. Device data is locked.');
+      if (!closed)
+        setError(
+          'Device locked. The server session could not be closed while disconnected. Sign out online before sharing this device.',
+        );
+      else notify('Signed out. Device data is locked.');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -637,15 +651,18 @@ export function OperationsApp() {
         ]);
         const next = new OfflineVault(user.email);
         const saved = await next.unlock(String(values.passphrase));
+        if (saved && saved.user.id !== user.id)
+          throw new Error(
+            'This device vault belongs to a different account. Its data has been preserved.',
+          );
         if (saved?.pending.length && saved.entry.workspace.id !== entry.workspace.id)
           throw new Error(
             'Another workspace has unsynced work in this vault. Sign out and unlock that offline workspace to synchronize it first.',
           );
         if (saved?.pending.length) {
-          setData(saved.confirmed);
           setPending(saved.pending);
           pendingRef.current = saved.pending;
-          setEntry(saved.entry);
+          // Keep the server’s current projection and permissions while recovering intent.
         } else
           await next.save({
             user,
@@ -823,16 +840,18 @@ export function OperationsApp() {
               >
                 {offlineUnlock ? 'Back to account sign-in' : 'Use saved offline workspace'}
               </button>
-              <button
-                onClick={() => {
-                  setError('');
-                  localStorage.removeItem('suite-device-locked');
-                  history.replaceState(null, '', location.pathname + '?demo=1');
-                  setExample(true);
-                }}
-              >
-                Open the demo account
-              </button>
+              {examplesAllowed && (
+                <button
+                  onClick={() => {
+                    setError('');
+                    localStorage.removeItem('suite-device-locked');
+                    history.replaceState(null, '', location.pathname + '?demo=1');
+                    setExample(true);
+                  }}
+                >
+                  Open the demo account
+                </button>
+              )}
             </div>
             <small>
               New accounts are invitation-only. Ask the workspace owner for an activation link.
@@ -842,7 +861,9 @@ export function OperationsApp() {
       </div>
     );
   const grants = example ? ROLE_GRANTS[viewer.role]! : (entry?.grants ?? []);
-  const actor: Actor = example ? exampleActor : { grants, email: user?.email ?? '' };
+  const actor: Actor = example
+    ? exampleActor
+    : { grants, email: user?.email ?? '', memberId: entry?.memberId ?? null };
   const nav = [
     'overview',
     // Second, so phones keep it in the bottom bar.
@@ -866,7 +887,18 @@ export function OperationsApp() {
   ];
   const permittedPage = nav.includes(page) ? page : 'overview';
   const props: PageProps | null = ws
-    ? { data: shown, ws, grants, actor, search, run, form: showForm, notify, go }
+    ? {
+        data: shown,
+        ws: shown.workspaces.find((w) => w.id === ws.id) ?? ws,
+        serverConnected: !example && !offline && !!user && !pending.length,
+        grants,
+        actor,
+        search,
+        run,
+        form: showForm,
+        notify,
+        go,
+      }
     : null;
   const content = props
     ? (
@@ -884,6 +916,7 @@ export function OperationsApp() {
           activity: <Activity {...props} />,
           automations: (
             <Automations
+              key={ws!.id}
               {...props}
               example={example}
               fastForward={async (until) => {

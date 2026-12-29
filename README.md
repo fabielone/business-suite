@@ -6,6 +6,10 @@ Wezut brings CRM, work, resources and money into one application. Each business 
 
 The product was previously called Business Suite and Zut CRM. The repository path, `@suite` packages, `business_suite` backend identifiers and existing storage and backup formats stay the same. No data migration is needed for the rename.
 
+## Browser and API release candidate
+
+Use `npm run build:release` for the authenticated operations browser and API. The [release guide](docs/first-release.md) covers team access, quotes, orders, customer handover and tracking, assisted rules, checks and remaining launch gates. Run `npm run test:release` after building to exercise sign-in and offline replay against temporary local services.
+
 ## Local shared workspaces
 
 The [isolated Docker profile](docs/local-shared-setup.md) supports authenticated Insignia, Household and Referrals workspaces, Wi-Fi HTTPS, invitations, money tracking, message drafts and encrypted offline capture in the browser. Each device requires owner activation and trust setup.

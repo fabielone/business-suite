@@ -118,3 +118,37 @@ export async function migrate(database: Database): Promise<void> {
     }
   });
 }
+
+/** Read-only deployment gate, run as the API role before accepting connections. */
+export async function verifyRuntimeSchema(database: Database) {
+  const directory = fileURLToPath(new URL('../../../db/migrations/', import.meta.url));
+  const files = (await readdir(directory)).filter((name) => /^\d+.*\.sql$/.test(name)).sort();
+  const applied = await database.query<{ name: string; checksum: string }>(
+    'SELECT name,checksum FROM suite_schema_migrations ORDER BY name',
+  );
+  if (!files.length || files.length !== applied.rows.length)
+    throw new Error(
+      'Database migrations do not match this release. Verify the image and migration job.',
+    );
+  for (const [i, name] of files.entries()) {
+    const checksum = createHash('sha256')
+      .update(await readFile(directory + name))
+      .digest('hex');
+    if (applied.rows[i]?.name !== name || applied.rows[i]?.checksum !== checksum)
+      throw new Error('Database migration history differs from the release. Check ' + name + '.');
+  }
+  const grant = (
+    await database.query<{ ok: boolean }>(`
+    SELECT NOT has_schema_privilege(current_user,'public','CREATE')
+      AND NOT has_table_privilege(current_user,'suite_schema_migrations','INSERT,UPDATE,DELETE,TRUNCATE')
+      AND NOT has_table_privilege(current_user,'suite_space_audit','UPDATE,DELETE,TRUNCATE')
+      AND has_table_privilege(current_user,'suite_order_shares','SELECT')
+      AND has_table_privilege(current_user,'suite_order_shares','INSERT')
+      AND has_table_privilege(current_user,'suite_order_shares','UPDATE')
+      AND (SELECT count(*)=5 FROM pg_class WHERE relnamespace='public'::regnamespace AND relrowsecurity AND relforcerowsecurity
+        AND relname IN ('suite_spaces','suite_space_members','suite_projects','suite_contacts','suite_order_shares'))
+      AS ok`)
+  ).rows[0];
+  if (!grant?.ok)
+    throw new Error('Check restricted API grants and tenant row security before startup.');
+}

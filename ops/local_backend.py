@@ -121,7 +121,7 @@ GRANT SELECT,INSERT,UPDATE ON suite_spaces,suite_space_members,suite_invitations
 GRANT SELECT,INSERT,UPDATE,DELETE ON suite_sessions TO business_suite_runtime;
 GRANT SELECT,INSERT ON suite_space_commands,suite_space_audit TO business_suite_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON suite_automation_schedule TO business_suite_runtime;
-GRANT SELECT,INSERT,UPDATE ON suite_intake_keys TO business_suite_runtime;
+GRANT SELECT,INSERT,UPDATE ON suite_intake_keys,suite_order_shares TO business_suite_runtime;
 GRANT SELECT,INSERT,UPDATE ON ''' + ','.join(TABLES) + ' TO business_suite_runtime;', APP)
     b.dc('up', '-d', '--wait', '--no-deps', APP + '-business', 'gateway')
     b.dc('restart', 'gateway')

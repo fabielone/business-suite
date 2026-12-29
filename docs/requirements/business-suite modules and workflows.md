@@ -1,6 +1,6 @@
 ---
 tags: [business-suite, workflows, modules]
-updated: 2026-12-26
+updated: 2026-12-29
 aliases: ["Wezut modules and workflows"]
 ---
 # Wezut modules and workflows
@@ -19,6 +19,12 @@ The working product modules are CRM, Work, Resources and Money inside one applic
 | Resources | Workers, skills, availability, vehicles, equipment, materials | Detailed reservation/stock policy open; not initial functional module |
 | Trips | Driver, vehicle, stops/route, distance, fuel/toll costs | Confirmed full scope; manual log first is a proposal, not rejection of later options |
 | Money | Receipts, expenses, review, costs, balances, collections and reimbursements | Initial missing-receipt review only; actual payments not implemented by E1 |
+
+## First release design (BS-DEC-035)
+
+Use team-scoped duties and assignment to decide which work is visible. Keep restricted fields out of production views. Preserve an accepted offer and link Jobs to an Order. Finishing work, handing it to the customer, acceptance and collecting money are distinct facts. The business owner needs a clear next action and visibility into exceptions. Industry workflows can choose different steps.
+
+Provide an assistant for configuring and running the business. The initial design drafts changes to supported rules for review. The user must see the proposed outcome and explicitly approve changes. The same authorized commands apply to all interfaces. No AI tool may expand access, expose another business, or silently change terms or money. Keep external providers opt-in. The Oracle staging environment, client login and the remaining launch gates require separate verification.
 
 ## Initial contract states versus proposed lifecycle
 E1 job state values are `draft`, `scheduled`, `in_progress`, `completed`. The documented initial API creates and closes jobs; it does not establish endpoints for every state transition. Do not infer a drag-and-drop board or scheduling flow exists. Exact allowed source states for close must be inspected in code and tested; it requires an authorized worker/manager, record scope and a matching version. Completed is work status, not payment status.
