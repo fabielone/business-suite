@@ -1,64 +1,39 @@
-# Teams, claiming and unclaimed-work alerts
+# Teams, work queues and access
 
-Added 2026-11-03 at the owner's request. Research and options: `Claude outputs/reports/Team task queues and claiming.md` (not part of the repository). The canonical vault notes still need to be updated with these decisions.
+A workspace owner links a sign-in to one active member in People. That link, the account role and the team assignments have separate purposes. A person's position is a descriptive label. It never grants access. Changing an email does not transfer assignments between live accounts.
 
-## Decisions (owner, 2026-11-03)
+## Configure access
 
-- Workspaces have **teams** (departments). New signage workspaces start with **Production, Sales, Marketing and Office**. The admin department is called **Office**, so it is not confused with admin permissions.
-- A task goes to **one person**, or to a **team with nobody yet** ("up for grabs"). Any member of that team can **claim** it. The team stays on the task after the claim.
-- **Only your own team:** members see their own teams' tasks, including what teammates have claimed. They never see another team's tasks. People in two teams see both. Owners, managers and team leads (`work.assign` / `work.lead`) keep seeing everything.
-- **Prices stay hidden.** Teams never grant permissions. Production still never receives prices.
-- **Alerts:** when team work waits unclaimed, the team's leads are alerted after a wait set per team, from 1 to 23 business hours or 1 to 5 business days. Defaults: Sales 2 h, Production 4 h, Marketing and Office 1 business day. Only **business hours** count (time zone, working days, opening and closing time; default Mon–Fri 09:00–18:00, America/Mexico_City). A due date brings the first alert forward, after at least one business hour of grace. Then one reminder per business day, at most 5 alerts in all. Teams without a lead alert owners and managers.
+1. In People, add each worker as a member, with an optional position such as Designer or Installer.
+2. In Settings, link the person's workspace account to their member record and choose a role. Use **production** for workers or **lead** for a production supervisor.
+3. In Teams, select the people in each department. Mark the people who should receive unclaimed-task alerts as leads. Supervising the team also requires the **lead** role or manager access.
+4. In **Access preview**, choose a member and compare roles. The preview uses the same visibility rules as the operations API. It never changes membership or signs in as the selected person.
 
-## Data
+For example, Sam can lead Production and work in Sales. Sam can assign Production jobs to Production members. In Sales, Sam can claim an available job and cannot manage another person's job. An owner or manager can assign work across teams.
 
-- Kept in workspace settings, so no database migration: `Workspace.teams[]` (`id`, `name`, `memberIds`, `leadIds`, `alert`, `archived`) and `Workspace.businessHours`. Members are member contacts. Leads must be members.
-- New optional fields on `Task`:
-  - `teamId`
-  - `queuedAt`: when the task last entered the queue
-  - `claimedAt`
-  - `alerts` and `lastAlertAt`
-  - `completedBy` and `completedAt`, which satisfy BS-DEC-032 ("completion records the actor")
-  - `history[]`: who held it, at most 50 entries
-- Older tasks without these fields are unchanged.
+## What each person can see and change
 
-## Commands
-
-| Command | Who | Notes |
+| Role | Jobs and tasks | Hours |
 |---|---|---|
-| `task.save` (+ `teamId`, `by`) | `chores.write`, with record scope (below) | Assignee must belong to the task's team. `pool` is rejected. |
-| `task.claim` `{id, memberId}` | `chores.write`, team member, only for yourself | Refused with `ALREADY_CLAIMED` (HTTP 409): "Ana claimed this first at 10:31". |
-| `task.unclaim` `{id, by}` | holder, lead or manager | Back to the queue; the unclaimed clock restarts. |
-| `task.complete` (+ `by`) | as before, plus team scope | Records who completed it. |
-| `team.defaults`, `team.save`, `team.archive`, `workspace.hours` | `workspace.manage` | A team with open tasks cannot be archived. |
-| `task.alert` | scheduler only | Notifies leads or managers and counts the alert. |
+| Production | Personally assigned jobs and open jobs waiting for their teams. Members see their own teams' tasks, including who holds them. They can claim work for themselves and manage the tasks they hold. | Their own shifts. An order or job on a time entry must be assigned to them. |
+| Lead | Production access plus supervision of jobs and tasks explicitly assigned to teams they lead. A personal assignment without a team remains personal. | Their own shifts and unambiguous team hours. General shifts for another person require supervision of all that person's teams. Order-linked shifts require supervision of the relevant assigned jobs. |
+| Owner or manager | All orders, jobs and task queues, including work without a team. Can export the entire workspace. Only the owner manages accounts. | Can review and correct shifts across the workspace. |
+| Finance | All orders and financial records within enabled modules. Full workspace backup is restricted to owners and managers. | Can review and correct shifts across the workspace. |
 
-`by` is checked on the server: it must be one of the caller's own member contacts.
+Production workers and leads receive no quotes, agreed amounts, release reasons, handover evidence, payment history or workspace budget. The API filters out private sales notes, company records and other people's personal contact details. Job instructions and task descriptions are shared with the people doing that work. Keep commercial or private notes out of those fields.
 
-## Record scope (security fix)
+## Assigning and claiming work
 
-Before this change, `task.save` and task archiving checked only `chores.write`. A production worker could therefore edit, reassign or archive any task by ID, including tasks they could not see. Now:
+- An owner or manager can edit an order's individual jobs, choose a team, and leave the member unassigned. A team lead can reassign existing jobs within a supervised team. A previous job without a team remains available to its assigned person.
+- In **My work** or **Production**, a worker or lead can claim a waiting job in their team. The first claim wins. A claimed job disappears from other workers' queues. Its holder, an authorized lead or a manager can return it. Claiming or returning a job requires connectivity.
+- Tasks support the same queue pattern in **My work** and **Tasks**. Members still see their teammates' claimed tasks. Unclaimed tasks must be claimed before a worker can complete them. Task claims captured offline stay pending until the server accepts them. A competing claim becomes a visible conflict.
+- Move or finish open work before archiving a team or removing a member with active team assignments. Account revocation is separate and can block sign-in access immediately.
+- A manager chooses business hours and unclaimed-task alert timing per team. Defaults for signage workspaces are 4 business hours for Production, 2 for Sales and 1 business day for Marketing and Office. An earlier due date can bring an alert forward. Up to four daily reminders follow. A team with no lead routes alerts to managers and owners with linked member records.
 
-- Every task command checks that the caller can see the task (`seesTask`). The same rule drives `projectForActor`.
-- Production workers can edit and archive only tasks they hold.
-- Only leads and managers can give a task to someone else.
+## Implementation and checks
 
-## Offline
+Teams are stored in workspace settings. Jobs and tasks have an optional team ID. The server re-evaluates current membership and assignment on writes. The browser preview and server share the scope checks in `packages/core/src/operations/production.ts`. Only explicit local examples retain the legacy email-based match and ambiguous matches receive no assignments.
 
-- `task.claim` and `task.unclaim` can be captured offline. They are sent without the workspace revision, so unrelated edits never block them.
-- If a teammate claimed first, the server answers 409. The pending item becomes a visible **conflict** that the person reviews; it is never retried or overwritten automatically.
+The test cases in `packages/core/test/production-access.test.ts`, `teams.test.ts`, `time.test.ts` and `crm-workflow.test.ts` cover permission and transition boundaries. The browser walkthrough in `tests/demo/team-access.spec.ts` uses fictional data. It cannot establish a hosted login or a live deployment.
 
-## Screens
-
-- **My work:** second in the menu, so it is in the phone bottom bar. It shows my tasks and jobs, then each of my teams' up-for-grabs queue, sorted by due date and then by wait. Each item shows how long it has waited. A **Take next** button claims the first one. Below the queue: what teammates hold, and for leads and managers, a summary of every team queue.
-- **Tasks:** a team filter, "Up for grabs" badges, and Claim / Give back buttons.
-- **Settings → Teams and Business hours.**
-
-## Not done yet
-
-- Jobs do not have teams yet, and the `lead` role still sees all work rather than only its own team.
-- Automations cannot target a team.
-- There are no "everyone must do it" tasks (one task per member).
-- Automatic assignment (round robin) is not implemented.
-- Holidays are not counted as closed days.
-- API tests for the 409 claim conflict ran only through the core rules, not against PostgreSQL.
+Automatic round-robin assignment, automatic routing to teams, job queue reminders, custom per-person permission templates and holiday calendars remain outside this implementation.

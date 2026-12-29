@@ -1,0 +1,84 @@
+.operations .op-share {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow-wrap: anywhere;
+}
+.operations .op-share summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.operations .op-share p {
+  margin: 12px 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.operations .op-share [role='alert'] {
+  color: var(--danger);
+}
+.tracking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.operations.tracking-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+}
+.tracking-page article {
+  width: min(100%, 500px);
+  padding: clamp(20px, 5vw, 40px);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.tracking-page .tracking-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 17px;
+  color: var(--accent);
+  margin-bottom: 28px;
+}
+.tracking-mark svg {
+  width: 28px;
+  height: 28px;
+}
+.tracking-page article h1 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.tracking-page article h2 {
+  font-size: 20px;
+  margin: 26px 0 8px;
+}
+.tracking-page article p {
+  margin: 12px 0;
+  color: var(--text-2);
+}
+.tracking-page progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.tracking-page dl {
+  margin: 12px 0 24px;
+}
+.tracking-page dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.tracking-page dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

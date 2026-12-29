@@ -2,6 +2,8 @@
 
 This opt-in test uses the actual `pg` connection pool and API in real JWT mode. It supplements the PGlite unit tests; it does not call a deployed Auth provider or prove that real client sign-in is ready.
 
+The suite also exercises the operations API with the Oracle runtime grants, migration and row security checks, concurrent order retries and revocable customer tracking.
+
 An operator must first provision an **empty, disposable database** named `suite_test_<suffix>` and a separate restricted login on the intended PostgreSQL server. The administrator URL must allow migrations and fixture writes despite forced RLS. The runtime login must not own/inherit the database owner or have superuser, bypass-RLS, database-creation or role-creation rights. Do not reuse production application data or credentials.
 
 Supply the two URLs through a private environment file or secret injection:

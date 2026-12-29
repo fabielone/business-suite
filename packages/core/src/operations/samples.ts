@@ -1,5 +1,6 @@
 import { emptyData, type SuiteData } from './types.js';
 import { executeCommand } from './commands.js';
+import { exampleOrder } from './exampleOrder.js';
 
 /** Explicit samples only. Never called by live startup or account provisioning. */
 export function sampleData(now = new Date().toISOString()): SuiteData {
@@ -56,7 +57,10 @@ export function sampleData(now = new Date().toISOString()): SuiteData {
     due,
     notes: 'Example: illuminated lettering, site visit and installation.',
   });
-  const job = run('insignia', 'deal.convert', { id: d });
+  const job = exampleOrder(
+    run,
+    data.deals.find((deal) => deal.id === d)!,
+  );
   run('insignia', 'deal.save', {
     title: 'Wayfinding for a new office',
     contactId: customer,
@@ -107,11 +111,12 @@ export function sampleData(now = new Date().toISOString()): SuiteData {
     notes: 'Example: mount at reception.',
   });
   run('insignia', 'job.move', { orderId: job, jobId: `${job}-job-1`, stage: 'Fabrication' });
-  run('insignia', 'deal.convert', {
-    id: d,
-    title: 'Reception signage – phase 2',
-    amountMinor: 900000,
-  });
+  exampleOrder(
+    run,
+    data.deals.find((deal) => deal.id === d)!,
+    'Reception signage – phase 2',
+    900000,
+  );
   run('insignia', 'task.save', {
     title: 'Confirm site measurements',
     assigneeId: alex,

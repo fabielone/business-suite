@@ -38,7 +38,14 @@ export function Settings(
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [members, setMembers] = useState<
-    { id: string; email: string; name: string; role: string; active: boolean }[]
+    {
+      id: string;
+      email: string;
+      name: string;
+      role: string;
+      active: boolean;
+      memberId: string | null;
+    }[]
   >([]);
   const [invite, setInvite] = useState('');
   const manage = p.grants.includes('workspace.manage');
@@ -315,7 +322,10 @@ export function Settings(
           </p>
         </Panel>
       )}
-      {p.ws.preset !== 'household' && p.ws.modules.includes('chores') && <TeamsSettings {...p} />}
+      {p.ws.preset !== 'household' &&
+        (p.ws.modules.includes('chores') || p.ws.modules.includes('work')) && (
+          <TeamsSettings {...p} members={members} />
+        )}
       <Panel title="Labels and stages">
         <div className="op-form-grid">
           <label>
@@ -445,11 +455,61 @@ export function Settings(
                 <small>Expires in seven days. Share only with the invited person.</small>
               </label>
             )}
-            <Table headings={['Person', 'Email', 'Role', 'Access']}>
+            <p className="op-caption">
+              Link an account to a staff record for assigned work, team queues and time tracking.
+              Create the staff record in Contacts first. Matching email addresses alone never grant
+              access.
+            </p>
+            <Table headings={['Person', 'Email', 'Staff record', 'Role', 'Access']}>
               {members.map((m) => (
                 <tr key={m.id}>
                   <td>{m.name}</td>
                   <td>{m.email}</td>
+                  <td>
+                    <select
+                      aria-label={`Staff record for ${m.name}`}
+                      value={m.memberId ?? ''}
+                      disabled={!p.serverConnected || busy || (!m.active && !m.memberId)}
+                      onChange={async (e) => {
+                        const memberId = e.target.value || null;
+                        setError('');
+                        setBusy(true);
+                        try {
+                          await api('/workspaces/' + p.ws.id + '/members/link', {
+                            id: m.id,
+                            memberId,
+                          });
+                          setMembers((list) =>
+                            list.map((x) => (x.id === m.id ? { ...x, memberId } : x)),
+                          );
+                          p.notify(memberId ? 'Staff access linked.' : 'Staff access unlinked.');
+                          if (m.role === 'owner') await p.reload();
+                        } catch (e) {
+                          setError((e as Error).message);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      <option value="">Unlinked</option>
+                      {p.data.contacts
+                        .filter(
+                          (c) =>
+                            c.workspaceId === p.ws.id &&
+                            (c.id === m.memberId ||
+                              (!c.archived &&
+                                c.kind === 'member' &&
+                                m.active &&
+                                !members.some((other) => other.memberId === c.id))),
+                        )
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                            {c.archived ? ' (archived)' : ''}
+                          </option>
+                        ))}
+                    </select>
+                  </td>
                   <td>
                     {m.role === 'owner' ? (
                       'Owner'

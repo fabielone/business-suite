@@ -9,7 +9,8 @@ import {
   ROLE_GRANTS,
   authorizeCommand,
   projectForActor,
-  actorMemberIds,
+  actorScope,
+  projectWorkspaceForActor,
   validateData,
   type SuiteData,
   type Command,
@@ -19,6 +20,8 @@ import {
 } from '@suite/core/operations';
 import type { Database, Sql } from './database.js';
 import type { AuthConfig } from './auth.js';
+import { registerAutomationAssistant } from './automation-assistant.js';
+import { registerOrderSharing } from './order-sharing.js';
 import { operationsAuth, type Identity } from './operations-auth.js';
 
 const TABLES = {
@@ -53,6 +56,7 @@ type Membership = {
   name: string;
   email: string;
   user_id: string;
+  memberId: string | null;
 };
 export function registerOperations(
   app: FastifyInstance,
@@ -76,7 +80,7 @@ export function registerOperations(
       // Lock membership before all commands so revocation cannot race an authorized write.
       const membership = (
         await tx.query<Membership>(
-          'SELECT role,name,email,user_id FROM suite_space_members WHERE space_id=$1 AND user_id=$2 AND active FOR SHARE',
+          'SELECT role,name,email,user_id,member_id AS "memberId" FROM suite_space_members WHERE space_id=$1 AND user_id=$2 AND active FOR SHARE',
           [spaceId, user.id],
         )
       ).rows[0];
@@ -89,6 +93,17 @@ export function registerOperations(
       return operation(tx, membership, ROLE_GRANTS[membership.role] ?? []);
     });
   }
+  registerAutomationAssistant(app, async (request, id) => {
+    const user = await authenticate(request);
+    return context(user, id, async (tx, _member, grants) => {
+      permitted(grants, 'automations.manage');
+      const workspace = (
+        await tx.query<{ config: Workspace }>('SELECT config FROM suite_spaces WHERE id=$1', [id])
+      ).rows[0];
+      if (!workspace) throw new DomainError(404, 'NOT_FOUND', 'Workspace not found.');
+      return { workspace: workspace.config, userId: user.id, grants };
+    });
+  });
   async function read(tx: Sql, spaceId: string, lock = false): Promise<SuiteData> {
     const workspace = (
       await tx.query<{ config: Workspace; revision: number }>(
@@ -117,7 +132,7 @@ export function registerOperations(
   }
   // One shared rule set: the same projection runs in example mode and in the client tests.
   const project = (data: SuiteData, grants: Access[], member: Membership) =>
-    projectForActor(data, { grants, email: member.email });
+    projectForActor(data, { grants, email: member.email, memberId: member.memberId });
   async function save(
     tx: Sql,
     before: SuiteData,
@@ -140,6 +155,34 @@ export function registerOperations(
             [ws.id, row.id, row.version, JSON.stringify(row)],
           );
     }
+    // Archiving, changing customer or disabling work permanently closes existing links.
+    const priorOrders = new Map(before.projects.map((o) => [o.id, o]));
+    const activeCustomers = new Set(
+      after.contacts.filter((c) => !c.archived && c.kind === 'customer').map((c) => c.id),
+    );
+    const lostCustomers = new Set(
+      before.contacts
+        .filter((c) => !c.archived && c.kind === 'customer' && !activeCustomers.has(c.id))
+        .map((c) => c.id),
+    );
+    for (const order of after.projects) {
+      const prior = priorOrders.get(order.id);
+      if (
+        prior &&
+        (lostCustomers.has(prior.contactId) ||
+          (prior.version !== order.version &&
+            (order.archived || prior.contactId !== order.contactId)))
+      )
+        await tx.query(
+          'UPDATE suite_order_shares SET expires_at=now() WHERE space_id=$1 AND order_id=$2 AND expires_at>now()',
+          [ws.id, order.id],
+        );
+    }
+    if (before.workspaces[0]?.modules.includes('work') && !ws.modules.includes('work'))
+      await tx.query(
+        'UPDATE suite_order_shares SET expires_at=now() WHERE space_id=$1 AND expires_at>now()',
+        [ws.id],
+      );
     // A command can add several entries: its own and those of the automations it set off.
     const logged = new Set(before.audit.map((a) => a.id));
     for (const audit of after.audit.filter((a) => !logged.has(a.id)))
@@ -181,11 +224,15 @@ export function registerOperations(
           const before = await read(tx, spaceId, true);
           // Teams without a lead send unclaimed-work alerts to owners and managers.
           const managers = (
-            await tx.query<{ email: string }>(
-              "SELECT email FROM suite_space_members WHERE space_id=$1 AND active AND role IN ('owner','manager')",
+            await tx.query<{ email: string; member_id: string | null }>(
+              "SELECT email, member_id FROM suite_space_members WHERE space_id=$1 AND active AND role IN ('owner','manager')",
               [spaceId],
             )
-          ).rows.flatMap((m) => actorMemberIds(before, spaceId, m.email));
+          ).rows.flatMap(
+            (m) =>
+              actorScope(before, spaceId, { grants: [], email: m.email, memberId: m.member_id })
+                .mine,
+          );
           const after = runDueAutomations(
             before,
             spaceId,
@@ -232,6 +279,7 @@ export function registerOperations(
       workspace: Workspace;
       role: string;
       grants: Access[];
+      memberId: string | null;
     }[] = [];
     for (const m of memberships)
       await context(user, m.space_id, async (tx, member, grants) => {
@@ -240,7 +288,17 @@ export function registerOperations(
             m.space_id,
           ])
         ).rows[0];
-        if (row) workspaces.push({ workspace: row.config, role: member.role, grants });
+        if (row)
+          workspaces.push({
+            workspace: projectWorkspaceForActor(row.config, {
+              grants,
+              email: member.email,
+              memberId: member.memberId,
+            }),
+            role: member.role,
+            memberId: member.memberId,
+            grants,
+          });
       });
     return { user, workspaces };
   });
@@ -294,6 +352,7 @@ export function registerOperations(
     return context(user, request.params.id, async (tx, member, grants) => ({
       data: project(await read(tx, request.params.id), grants, member),
       role: member.role,
+      memberId: member.memberId,
       grants,
     }));
   });
@@ -312,8 +371,9 @@ export function registerOperations(
       )
         throw new DomainError(400, 'INVALID_INPUT', 'Invalid workspace command.');
       return context(user, request.params.id, async (tx, member, grants) => {
+        const before = await read(tx, request.params.id, true);
         if (command.type === 'workspace.settings' && member.role !== 'owner') {
-          const old = (await read(tx, request.params.id)).workspaces[0]!;
+          const old = before.workspaces[0]!;
           if (command.payload.plan !== old.plan)
             throw new DomainError(
               403,
@@ -321,7 +381,6 @@ export function registerOperations(
               'Only the workspace owner can configure plan entitlements.',
             );
         }
-        const before = await read(tx, request.params.id, true);
         const fingerprint = createHash('sha256')
           .update(JSON.stringify({ type: command.type, payload: command.payload }))
           .digest('hex');
@@ -338,7 +397,12 @@ export function registerOperations(
               'IDEMPOTENCY_CONFLICT',
               'This command key has already been used.',
             );
-          return { data: project(before, grants, member), grants, role: member.role };
+          return {
+            data: project(before, grants, member),
+            grants,
+            role: member.role,
+            memberId: member.memberId,
+          };
         }
         if (command.type === 'expense.review' && command.payload.status === 'approved') {
           const submission = (
@@ -354,10 +418,19 @@ export function registerOperations(
               'Another authorized reviewer must approve your business expense. Invite a manager or finance member.',
             );
         }
-        authorizeCommand(before, command, { grants, email: member.email });
+        authorizeCommand(before, command, {
+          grants,
+          email: member.email,
+          memberId: member.memberId,
+        });
         const after = executeCommand(before, command);
         await save(tx, before, after, user.id, { command, fingerprint });
-        return { data: project(after, grants, member), grants, role: member.role };
+        return {
+          data: project(after, grants, member),
+          grants,
+          role: member.role,
+          memberId: member.memberId,
+        };
       });
     },
   );
@@ -368,7 +441,7 @@ export function registerOperations(
       return {
         members: (
           await tx.query(
-            'SELECT user_id AS id,email,name,role,active FROM suite_space_members WHERE space_id=$1 ORDER BY name',
+            'SELECT user_id AS id,email,name,role,active,member_id AS "memberId" FROM suite_space_members WHERE space_id=$1 ORDER BY name',
             [request.params.id],
           )
         ).rows,
@@ -380,11 +453,26 @@ export function registerOperations(
     return context(user, request.params.id, async (tx, _member, grants) => {
       permitted(grants, 'members.manage');
       const p = request.body as { id: string; role: string; active: boolean };
-      if (!p || !ROLE_GRANTS[p.role] || p.role === 'owner' || typeof p.active !== 'boolean')
+      if (
+        !p ||
+        typeof p.role !== 'string' ||
+        !Object.hasOwn(ROLE_GRANTS, p.role) ||
+        p.role === 'owner' ||
+        typeof p.active !== 'boolean'
+      )
         throw new DomainError(400, 'INVALID_INPUT', 'Choose a valid role and access state.');
+      const accountId = uuid(p.id, 'Member');
+      // Close outstanding invitations before changing a role. A previously sent
+      // link must not undo a later demotion or revocation.
+      await tx.query(
+        `UPDATE suite_invitations SET expires_at=now()
+        WHERE space_id=$1 AND accepted_by IS NULL AND expires_at>now()
+        AND lower(email)=(SELECT lower(email) FROM suite_space_members WHERE space_id=$1 AND user_id=$2)`,
+        [request.params.id, accountId],
+      );
       const changed = await tx.query(
         "UPDATE suite_space_members SET role=$3,active=$4 WHERE space_id=$1 AND user_id=$2 AND role<>'owner' RETURNING user_id",
-        [request.params.id, uuid(p.id, 'Member'), p.role, p.active],
+        [request.params.id, accountId, p.role, p.active],
       );
       if (!changed.rows.length)
         throw new DomainError(
@@ -417,7 +505,8 @@ export function registerOperations(
         typeof p.email !== 'string' ||
         p.email.length > 254 ||
         !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(p.email) ||
-        !ROLE_GRANTS[p.role] ||
+        typeof p.role !== 'string' ||
+        !Object.hasOwn(ROLE_GRANTS, p.role) ||
         p.role === 'owner'
       )
         throw new DomainError(400, 'INVALID_INPUT', 'Choose an email and a non-owner role.');
@@ -563,6 +652,70 @@ export function registerOperations(
       [spaceId, entry.id, actor, JSON.stringify(entry)],
     );
   };
+  registerOrderSharing(app, db, async (request, id, operation) => {
+    const user = await authenticate(request);
+    return context(user, id, async (tx, _member, grants) => {
+      permitted(grants, 'work.assign');
+      return operation(tx, user.id, (action, order, summary) =>
+        audit(tx, id, user.id, action, order, summary),
+      );
+    });
+  });
+  app.post<{ Params: { id: string } }>('/v2/workspaces/:id/members/link', async (request) => {
+    const user = await authenticate(request);
+    const space = request.params.id;
+    return context(user, space, async (tx, _member, grants) => {
+      permitted(grants, 'members.manage');
+      const body = request.body as { id: string; memberId: string | null } | null;
+      const account = uuid(body?.id, 'Account');
+      const staff = body?.memberId;
+      if (staff !== null && (typeof staff !== 'string' || !staff || staff.length > 256))
+        throw new DomainError(400, 'INVALID_INPUT', 'Choose a staff member or unlink the account.');
+      // Use the same workspace lock as contact edits, including archive and restore.
+      await tx.query('SELECT id FROM suite_spaces WHERE id=$1 FOR UPDATE', [space]);
+      if (staff !== null) {
+        const person = (
+          await tx.query(
+            "SELECT id FROM suite_contacts WHERE space_id=$1 AND id=$2 AND payload->>'kind'='member' AND payload->>'archived'='false'",
+            [space, staff],
+          )
+        ).rows[0];
+        if (!person)
+          throw new DomainError(
+            400,
+            'INVALID_INPUT',
+            'Choose an active staff member in this workspace.',
+          );
+        const duplicate = (
+          await tx.query(
+            'SELECT user_id FROM suite_space_members WHERE space_id=$1 AND member_id=$2 AND user_id<>$3',
+            [space, staff, account],
+          )
+        ).rows[0];
+        if (duplicate)
+          throw new DomainError(
+            409,
+            'ALREADY_LINKED',
+            'This staff member is linked to another account.',
+          );
+      }
+      const changed = await tx.query(
+        'UPDATE suite_space_members SET member_id=$3 WHERE space_id=$1 AND user_id=$2 AND (active OR $3::text IS NULL) RETURNING user_id',
+        [space, account, staff],
+      );
+      if (!changed.rows.length)
+        throw new DomainError(404, 'NOT_FOUND', 'Active account not found.');
+      await audit(
+        tx,
+        space,
+        user.id,
+        'member.link',
+        account,
+        staff ? 'Linked staff record ' + staff : 'Unlinked staff record',
+      );
+      return { memberId: staff };
+    });
+  });
   app.get<{ Params: { id: string } }>('/v2/workspaces/:id/intake-keys', async (request) => {
     const user = await authenticate(request);
     return context(user, request.params.id, async (tx, _member, grants) => {

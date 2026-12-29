@@ -103,12 +103,39 @@ export type Deal = Row & {
   due: string;
   notes: string;
   projectId: string;
+  /** Consecutive offers. A revision is never overwritten or implicitly accepted. */
+  quotes?: QuoteRevision[];
+};
+/** The signer is the customer. The authenticated staff recorder is in the audit log. */
+export type Acceptance = { by: string; evidence: string; at: string };
+export type QuoteLine = { id: string; description: string; quantity: number; unitMinor: number };
+export type QuoteRevision = {
+  id: string;
+  revision: number;
+  at: string;
+  title: string;
+  contactId: string;
+  customer: string;
+  currency: Workspace['currency'];
+  lines: QuoteLine[];
+  terms: string;
+  acceptance?: Acceptance;
+};
+export type Handoff = {
+  id: string;
+  lineId: string;
+  quantity: number;
+  at: string;
+  evidence: string;
+  acceptance?: Acceptance;
 };
 /** A piece of an Order's production work, assigned to one team member. */
 export type Job = {
   id: string;
   name: string;
   assigneeId: string;
+  /** A team job without a holder is claimable. Older jobs remain personal assignments. */
+  teamId?: string;
   stage: ProductionStage;
   due: string;
   notes: string;
@@ -135,6 +162,10 @@ export type Project = Row & {
   number?: number;
   release?: Release;
   jobs?: Job[];
+  /** Frozen accepted quote. Direct and historical orders can have no quote. */
+  commitment?: QuoteRevision;
+  /** Handed-over quantities are independent of work stages and collections. */
+  handoffs?: Handoff[];
 };
 export const PRODUCTION_STAGES = [
   'Awaiting release',

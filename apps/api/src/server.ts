@@ -1,4 +1,4 @@
-import { PostgresDatabase } from './database.js';
+import { PostgresDatabase, verifyRuntimeSchema } from './database.js';
 import { authConfig } from './auth.js';
 import { buildApp } from './app.js';
 import { registerStaticApp } from './static-app.js';
@@ -19,17 +19,19 @@ try {
       rolsuper: boolean;
       rolbypassrls: boolean;
       owns_tables: boolean;
+      elevated: boolean;
     }>(
-      'SELECT r.rolsuper,r.rolbypassrls,EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace ' +
+      "SELECT r.rolsuper,r.rolbypassrls,(r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR pg_has_role(current_user,(SELECT datdba FROM pg_database WHERE datname=current_database()),'MEMBER')) AS elevated,EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace " +
         "WHERE pg_has_role(current_user,c.relowner,'USAGE') AND n.nspname='public' AND c.relkind IN ('r','p')) AS owns_tables " +
         'FROM pg_roles r WHERE r.rolname=current_user',
     )
   ).rows[0];
-  if (!role || role.rolsuper || role.rolbypassrls || role.owns_tables) {
+  if (!role || role.rolsuper || role.rolbypassrls || role.owns_tables || role.elevated) {
     throw new Error(
       'The real API requires a non-owner PostgreSQL role without SUPERUSER or BYPASSRLS.',
     );
   }
+  await verifyRuntimeSchema(database);
   const list = (value: string | undefined) =>
     (value ?? '')
       .split(',')

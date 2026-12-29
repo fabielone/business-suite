@@ -42,6 +42,7 @@ export function buildApp(options: Options) {
   const verify = options.mode === 'real' ? createJwtVerifier(options.auth) : undefined;
   const origins = options.mode === 'demo' ? DEMO_ORIGINS : new Set(options.allowedOrigins ?? []);
   app.addHook('onRequest', async (request, reply) => {
+    reply.header('Referrer-Policy', 'no-referrer');
     if (options.mode === 'demo') {
       if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip)) {
         throw new DomainError(
@@ -94,7 +95,7 @@ export function buildApp(options: Options) {
       reply.header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
       reply.header(
         'Access-Control-Allow-Headers',
-        'Authorization,Content-Type,Idempotency-Key,X-Business-Id' +
+        'Authorization,Content-Type,Idempotency-Key,X-Business-Id,X-Wezut-Account' +
           (options.mode === 'demo' ? ',X-Demo-User,X-Demo-Session-Id' : ''),
       );
     }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { TrackingPage } from './operations/OrderSharing';
 import { OperationsApp } from './operations/OperationsApp';
 import { demoEnabled, desktopBridge } from './platform';
 
@@ -17,9 +18,18 @@ if (import.meta.env.MODE === 'operations') {
   await import('./styles.css');
 }
 
+const tracking = location.hash.startsWith('#track=') ? location.hash.slice(7) : null;
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {import.meta.env.MODE === 'operations' ? <OperationsApp /> : <App />}
+    {import.meta.env.MODE === 'operations' ? (
+      tracking !== null ? (
+        <TrackingPage fragment={tracking} />
+      ) : (
+        <OperationsApp />
+      )
+    ) : (
+      <App />
+    )}
   </React.StrictMode>,
 );
 

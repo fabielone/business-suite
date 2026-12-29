@@ -17,6 +17,7 @@ import {
   isUpForGrabs,
   orderJobs,
   orderNumber,
+  fulfillmentSummary,
   isReleased,
   type Actor,
   type Job,
@@ -52,8 +53,11 @@ import { download, eml } from './client';
 import { Notifications } from './Automations';
 import { ContactImport } from './Import';
 import { RecordImport } from './RecordImport';
+import { Handover, Quotes } from './Commitments';
+import { OrderSharing } from './OrderSharing';
 
 export interface PageProps {
+  serverConnected?: boolean;
   data: SuiteData;
   ws: Workspace;
   grants: Access[];
@@ -401,11 +405,15 @@ function dealForm(p: PageProps, row?: Deal) {
     'deal.save',
     [
       field('title', 'Project', 'text', true),
-      select(
-        'contactId',
-        'Customer / contact',
-        options(active(rows(p.data.contacts, p.ws)), 'No contact yet'),
-      ),
+      ...(row?.quotes?.length
+        ? []
+        : [
+            select(
+              'contactId',
+              'Customer / contact',
+              options(active(rows(p.data.contacts, p.ws)), 'No contact yet'),
+            ),
+          ]),
       field('amountMinor', `Estimated value (${p.ws.currency})`, 'amount', true),
       select(
         'stageId',
@@ -416,7 +424,15 @@ function dealForm(p: PageProps, row?: Deal) {
       field('notes', 'Requirements & next action', 'textarea'),
     ],
     row
-      ? { ...row, amountMinor: (row.amountMinor / 100).toFixed(2) }
+      ? {
+          id: row.id,
+          title: row.title,
+          contactId: row.contactId,
+          stageId: row.stageId,
+          due: row.due,
+          notes: row.notes,
+          amountMinor: (row.amountMinor / 100).toFixed(2),
+        }
       : { amountMinor: '0', due: '' },
   );
 }
@@ -424,11 +440,15 @@ export function CRM(p: PageProps) {
   const deals = active(rows(p.data.deals, p.ws)).filter((r) => match(r, p.search));
   const open = deals.filter((d) => p.ws.stages.find((s) => s.id === d.stageId)?.outcome === 'open');
   const [importing, setImporting] = useState(false);
+  const [selected, setSelected] = useState('');
+  const quoted = active(rows(p.data.deals, p.ws)).find((d) => d.id === selected);
+  if (quoted && can(p, 'crm.write') && can(p, 'prices.read'))
+    return <Quotes key={quoted.id} p={p} deal={quoted} close={() => setSelected('')} />;
   return (
     <>
       <PageTitle
         title="Pipeline"
-        description="Projects by sales stage, with the next follow-up and estimated value. A won project can lead to several orders."
+        description="Track opportunities and follow-ups. Prepare a quote, record acceptance and create an order."
         action={
           can(p, 'crm.write') && (
             <div className="op-row-actions">
@@ -488,36 +508,14 @@ export function CRM(p: PageProps) {
                   {can(p, 'crm.write') && (
                     <div className="op-row-actions">
                       <button onClick={() => dealForm(p, d)}>Edit / move</button>
-                      {p.ws.modules.includes('work') && can(p, 'work.write') && (
-                        <button
-                          onClick={() =>
-                            action(
-                              p,
-                              'Create order',
-                              'deal.convert',
-                              [
-                                field('title', 'Order title', 'text', true),
-                                field(
-                                  'amountMinor',
-                                  `Agreed price (${p.ws.currency})`,
-                                  'amount',
-                                  true,
-                                ),
-                              ],
-                              {
-                                id: d.id,
-                                title: ordersOf(p, d.id).length
-                                  ? `${d.title} – order ${ordersOf(p, d.id).length + 1}`
-                                  : d.title,
-                                amountMinor: (d.amountMinor / 100).toFixed(2),
-                              },
-                              'Marks the project won and creates an order awaiting release into production. It does not record a payment.',
-                            )
-                          }
-                        >
-                          Create order
-                        </button>
-                      )}
+                      {can(p, 'prices.read') &&
+                        (d.contactId ? (
+                          <button onClick={() => setSelected(d.id)}>
+                            {d.quotes?.length ? `Quote v${d.quotes.length}` : 'New quote'}
+                          </button>
+                        ) : (
+                          <button onClick={() => dealForm(p, d)}>Add customer to quote</button>
+                        ))}
                     </div>
                   )}
                 </article>
@@ -532,35 +530,53 @@ export function CRM(p: PageProps) {
   );
 }
 function projectForm(p: PageProps, row?: Project) {
+  const locked = Boolean(row?.commitment || row?.handoffs?.length);
   action(
     p,
     row ? 'Edit order' : 'Create order',
     'project.save',
     [
-      field('title', 'Title', 'text', true),
-      select(
-        'contactId',
-        'Customer',
-        options(active(rows(p.data.contacts, p.ws)), 'Internal work / no customer'),
-      ),
-      field('amountMinor', `Agreed price (${p.ws.currency})`, 'amount', true),
-      select(
-        'status',
-        'Status',
-        ['planned', 'active', 'completed'].map((s) => ({ value: s, label: s })),
-      ),
-      select('assigneeId', 'Assigned to', options(members(p), 'Unassigned')),
+      ...(locked
+        ? []
+        : [
+            field('title', 'Title', 'text', true),
+            select(
+              'contactId',
+              'Customer',
+              options(active(rows(p.data.contacts, p.ws)), 'Internal work / no customer'),
+            ),
+            field('amountMinor', `Agreed price (${p.ws.currency})`, 'amount', true),
+          ]),
+      ...(can(p, 'work.assign')
+        ? [select('assigneeId', 'Assigned to', options(members(p), 'Unassigned'))]
+        : []),
       field('due', 'Due date', 'date'),
       field('notes', 'Scope & notes', 'textarea'),
     ],
     row
-      ? { ...row, amountMinor: (row.amountMinor / 100).toFixed(2) }
-      : { amountMinor: '0', due: '' },
+      ? {
+          id: row.id,
+          title: row.title,
+          contactId: row.contactId,
+          status: row.status,
+          assigneeId: row.assigneeId,
+          due: row.due,
+          notes: row.notes,
+          amountMinor: locked ? row.amountMinor : (row.amountMinor / 100).toFixed(2),
+        }
+      : { amountMinor: '0', due: '', status: 'planned', assigneeId: '' },
+    locked
+      ? 'Customer, title and price are fixed. Use jobs to track work progress.'
+      : 'Work starts after release. Use jobs to track progress.',
   );
 }
 /** Same colour for every piece of one order, so split work is recognisable across columns. */
 const orderHue = (number: number) => (number * 137 + 200) % 360;
 function jobForm(p: PageProps, order: Project, job?: Job) {
+  const manager = can(p, 'work.assign');
+  const teams = activeTeams(p.ws);
+  const current = teams.find((t) => t.id === job?.teamId);
+  const choices = members(p).filter((m) => manager || current?.memberIds.includes(m.id));
   action(
     p,
     job
@@ -569,7 +585,8 @@ function jobForm(p: PageProps, order: Project, job?: Job) {
     'job.save',
     [
       field('name', 'Job', 'text', true),
-      select('assigneeId', 'Team member', options(members(p), 'Unassigned')),
+      ...(manager && teams.length ? [select('teamId', 'Team', options(teams, 'No team'))] : []),
+      select('assigneeId', 'Team member', options(choices, 'Unassigned')),
       field('due', 'Due date', 'date'),
       field('notes', 'Instructions', 'textarea'),
     ],
@@ -578,14 +595,27 @@ function jobForm(p: PageProps, order: Project, job?: Job) {
           orderId: order.id,
           jobId: job.id,
           name: job.name,
+          teamId: job.teamId ?? '',
           assigneeId: job.assigneeId,
           due: job.due,
           notes: job.notes,
         }
-      : { orderId: order.id, due: order.due },
-    job
-      ? undefined
-      : 'Splits the order into another piece. The team member only sees the pieces assigned to them.',
+      : { orderId: order.id, due: order.due, teamId: '' },
+    manager
+      ? 'Choose a team and leave the job unassigned for its members to claim. Job instructions are visible to the crew.'
+      : `Assign a member of ${current?.name} or return the job to this team’s queue.`,
+  );
+}
+function JobClaim({ p, order, job }: { p: PageProps; order: Project; job: Job }) {
+  if (!job.teamId || job.stage === 'Closed' || order.status === 'completed') return null;
+  const held = Boolean(job.assigneeId);
+  const type = held ? 'job.unclaim' : 'job.claim';
+  const payload = { orderId: order.id, jobId: job.id, ...(held ? {} : { memberId: me(p).id }) };
+  if (!allowed(p, type, payload)) return null;
+  return (
+    <button onClick={() => runTask(p, type, payload)}>
+      {held ? 'Give job back' : 'Claim job'}
+    </button>
   );
 }
 function releaseForm(p: PageProps, order: Project) {
@@ -614,6 +644,7 @@ export function Work(p: PageProps) {
   const selectedProject = all.find((j) => j.id === selected);
   const pieces = all.flatMap((order) => orderJobs(order).map((job) => ({ order, job })));
   const manageOrders = can(p, 'work.write');
+  const seeCollections = can(p, 'money.read') && p.ws.modules.includes('money');
   const [importing, setImporting] = useState(false);
   return (
     <>
@@ -664,15 +695,24 @@ export function Work(p: PageProps) {
                     <h3>
                       {order.title} / {job.name}
                     </h3>
-                    <p>{job.assigneeId ? names(p, job.assigneeId) : 'Unassigned'}</p>
+                    <p>
+                      {job.teamId && `${teamName(p, job.teamId)} · `}
+                      {job.assigneeId
+                        ? names(p, job.assigneeId)
+                        : job.teamId && stage !== 'Closed'
+                          ? 'Up for grabs'
+                          : 'Unassigned'}
+                    </p>
+                    {job.notes && <small>{job.notes}</small>}
                     <small>
                       {job.due ? `Due ${job.due}` : 'No date'}
                       {total > 1 && ` · piece of ${total}`}
                     </small>
-                    {order.release?.basis === 'manager' && can(p, 'work.read') && (
+                    {order.release?.basis === 'manager' && can(p, 'prices.read') && (
                       <Badge tone="attention">Released without deposit</Badge>
                     )}
                     <div className="op-row-actions">
+                      <JobClaim p={p} order={order} job={job} />
                       {stage === 'Awaiting release' && manageOrders && !isReleased(order) && (
                         <button onClick={() => releaseForm(p, order)}>Release</button>
                       )}
@@ -685,11 +725,11 @@ export function Work(p: PageProps) {
                           Move to {next}
                         </button>
                       )}
+                      {allowed(p, 'job.save', { orderId: order.id, jobId: job.id }) && (
+                        <button onClick={() => jobForm(p, order, job)}>Edit job</button>
+                      )}
                       {can(p, 'work.assign') && (
-                        <>
-                          <button onClick={() => jobForm(p, order, job)}>Edit job</button>
-                          <button onClick={() => jobForm(p, order)}>Add job</button>
-                        </>
+                        <button onClick={() => jobForm(p, order)}>Add job</button>
                       )}
                     </div>
                   </article>
@@ -706,14 +746,16 @@ export function Work(p: PageProps) {
           <Table
             headings={[
               'Work',
-              'Status',
+              'Work / handover',
               'Assigned / due',
-              ...(can(p, 'prices.read') ? ['Agreed', 'Collected / due'] : []),
+              ...(can(p, 'prices.read') ? ['Agreed'] : []),
+              ...(seeCollections ? ['Collected / due'] : []),
               'Actions',
             ]}
           >
             {all.map((j) => {
               const totals = projectMoney(p.data, j.id);
+              const progress = fulfillmentSummary(j);
               return (
                 <tr key={j.id}>
                   <td>
@@ -726,21 +768,30 @@ export function Work(p: PageProps) {
                     <Badge
                       tone={j.status === 'completed' ? 'good' : j.status === 'active' ? 'info' : ''}
                     >
-                      {isReleased(j) ? j.status : 'awaiting release'}
+                      {isReleased(j)
+                        ? j.status === 'completed'
+                          ? 'work complete'
+                          : 'in progress'
+                        : 'awaiting release'}
                     </Badge>
+                    {j.contactId && (
+                      <small>
+                        {progress.status === 'accepted'
+                          ? 'Customer accepted'
+                          : `${progress.fulfilled} of ${progress.ordered} handed over`}
+                      </small>
+                    )}
                   </td>
                   <td>
                     {names(p, j.assigneeId)}
                     <small>{j.due || 'No date'}</small>
                   </td>
-                  {can(p, 'prices.read') && (
-                    <>
-                      <td>{money(p, j.amountMinor)}</td>
-                      <td>
-                        {money(p, totals.received)}
-                        <small>{money(p, totals.due)} outstanding</small>
-                      </td>
-                    </>
+                  {can(p, 'prices.read') && <td>{money(p, j.amountMinor)}</td>}
+                  {seeCollections && (
+                    <td>
+                      {money(p, totals.received)}
+                      <small>{money(p, totals.due)} outstanding</small>
+                    </td>
                   )}
                   <td>
                     <div className="op-row-actions">
@@ -756,7 +807,7 @@ export function Work(p: PageProps) {
           </Table>
         ) : (
           <Empty title="No orders yet">
-            Create an order directly, or from a won project in the pipeline.
+            Create an order directly, or from an accepted quote in the pipeline.
           </Empty>
         ))}
       {selectedProject && (
@@ -769,7 +820,9 @@ export function Work(p: PageProps) {
           }
         >
           <p className="op-prose">{selectedProject.notes || 'No scope notes yet.'}</p>
-          {can(p, 'money.read') &&
+          <Handover p={p} order={selectedProject} />
+          <OrderSharing p={p} order={selectedProject} />
+          {seeCollections &&
             (() => {
               const m = projectMoney(p.data, selectedProject.id);
               return (
@@ -1340,20 +1393,46 @@ function Holder({ p, t }: { p: PageProps; t: Task }) {
   );
 }
 function taskForm(p: PageProps, row?: Task) {
+  const actor = me(p);
+  const manager = can(p, 'work.assign');
   const teams = activeTeams(p.ws);
+  const eligible = members(p).filter(
+    (m) =>
+      manager ||
+      actor.mine.includes(m.id) ||
+      teams.some(
+        (team) =>
+          (!row || row.teamId === team.id) &&
+          actor.ledTeams.includes(team.id) &&
+          team.memberIds.includes(m.id),
+      ),
+  );
+  const canRoute = manager || !row || actor.ledTeams.includes(row.teamId ?? '');
+  const personal = can(p, 'work.read.assigned') && !can(p, 'work.read');
+  const canLink = p.ws.modules.includes('work') && !(personal && row && !row.projectId);
   p.form({
     title: row ? 'Edit task' : 'Add task',
-    description: teams.length
-      ? 'Choose a team and leave the person empty to put the task up for grabs: anyone in that team can claim it.'
-      : undefined,
+    description:
+      teams.length && canRoute
+        ? 'Choose a team and leave the person empty to let a teammate claim this task.'
+        : undefined,
     fields: [
       field('title', 'Task / chore', 'text', true),
-      ...(teams.length ? [select('teamId', 'Team', options(teams, 'No team'))] : []),
-      select(
-        'assigneeId',
-        'Responsible person',
-        options(members(p), teams.length ? 'Nobody yet (up for grabs in the team)' : 'Unassigned'),
-      ),
+      ...(teams.length && (manager || !row)
+        ? [select('teamId', 'Team', options(teams, 'No team'))]
+        : []),
+      ...(canRoute
+        ? [
+            select(
+              'assigneeId',
+              'Responsible person',
+              options(
+                eligible,
+                teams.length ? 'Nobody yet (up for grabs in the team)' : 'Unassigned',
+              ),
+            ),
+          ]
+        : []),
       field('due', 'Due date', 'date'),
       select(
         'recurrence',
@@ -1363,13 +1442,18 @@ function taskForm(p: PageProps, row?: Task) {
           label: s,
         })),
       ),
-      ...(p.ws.modules.includes('work')
+      ...(canLink
         ? [select('projectId', 'Related order', options(projects(p), 'No linked order'))]
         : []),
       field('notes', 'Details', 'textarea'),
     ],
-    initial: row ? { ...row, teamId: row.teamId ?? '' } : { due: '', teamId: '', assigneeId: '' },
-    submit: (v, key) => p.run('task.save', { ...v, ...byMe(p) }, key),
+    initial: row
+      ? { ...row, teamId: row.teamId ?? '' }
+      : { due: '', teamId: '', assigneeId: personal ? actor.id : '' },
+    submit: (v, key) => {
+      if (!canLink) delete v.projectId;
+      return p.run('task.save', { ...v, ...byMe(p) }, key);
+    },
   });
 }
 export function Tasks(p: PageProps) {
@@ -1477,7 +1561,9 @@ export function MyWork(p: PageProps) {
       .filter((j) => self.mine.includes(j.assigneeId) && !['Delivered', 'Closed'].includes(j.stage))
       .map((j) => ({ order: o, job: j })),
   );
-  const manages = can(p, 'work.assign') || can(p, 'work.lead');
+  const supervised = teams.filter(
+    (team) => can(p, 'work.assign') || self.ledTeams.includes(team.id),
+  );
   const queueOf = (teamId: string) =>
     open.filter((t) => t.teamId === teamId && isUpForGrabs(t)).sort(queueOrder);
   return (
@@ -1496,8 +1582,7 @@ export function MyWork(p: PageProps) {
       <Notifications {...p} />
       {!self.id && (
         <Empty title="Your sign-in is not linked to a team member">
-          Add yourself in People as a team member with the same email you sign in with. Then you can
-          claim work and it will show here.
+          Ask the workspace owner to link your account to your team member record in Settings.
         </Empty>
       )}
       {self.id && (
@@ -1525,6 +1610,18 @@ export function MyWork(p: PageProps) {
       )}
       {mineTeams.map((team) => {
         const queue = queueOf(team.id);
+        const jobs = projects(p).flatMap((order) =>
+          orderJobs(order)
+            .filter(
+              (job) =>
+                job.teamId === team.id &&
+                !job.assigneeId &&
+                job.stage !== 'Closed' &&
+                order.status !== 'completed' &&
+                match(job, p.search),
+            )
+            .map((job) => ({ order, job })),
+        );
         const held = open
           .filter((t) => t.teamId === team.id && t.assigneeId && !self.mine.includes(t.assigneeId))
           .sort(queueOrder);
@@ -1532,7 +1629,7 @@ export function MyWork(p: PageProps) {
         return (
           <Panel
             key={team.id}
-            title={`${team.name}: up for grabs (${queue.length})`}
+            title={`${team.name}: up for grabs (${queue.length + jobs.length})`}
             action={
               next &&
               allowed(p, 'task.claim', { id: next.id, memberId: self.id }) && (
@@ -1544,7 +1641,27 @@ export function MyWork(p: PageProps) {
               )
             }
           >
-            <TaskList p={p} tasks={queue} empty={`Nothing waiting in ${team.name}.`} />
+            {jobs.length > 0 && (
+              <div className="op-list">
+                {jobs.map(({ order, job }) => (
+                  <div key={job.id}>
+                    <span>
+                      <strong>{job.name}</strong>
+                      <small>
+                        Order {orderNumber(p.data, order)} · {order.title}
+                        {job.due ? ` · due ${job.due}` : ''}
+                      </small>
+                    </span>
+                    <div className="op-row-actions">
+                      <JobClaim p={p} order={order} job={job} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {(queue.length > 0 || !jobs.length) && (
+              <TaskList p={p} tasks={queue} empty={`Nothing waiting in ${team.name}.`} />
+            )}
             {held.length > 0 && (
               <>
                 <h3 className="op-subheading">Teammates are working on</h3>
@@ -1554,10 +1671,10 @@ export function MyWork(p: PageProps) {
           </Panel>
         );
       })}
-      {manages && teams.length > 0 && (
-        <Panel title="All team queues">
+      {supervised.length > 0 && (
+        <Panel title="Team task queues">
           <div className="op-team-grid">
-            {teams.map((team) => {
+            {supervised.map((team) => {
               const queue = queueOf(team.id);
               const oldest = queue
                 .slice()

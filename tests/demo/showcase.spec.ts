@@ -77,11 +77,20 @@ test('the demo account runs the whole showcase end to end', async ({ page }) => 
       .filter({ has: page.locator('h2', { hasText: /^Quote sent$/ }) })
       .getByText('Showcase lobby sign'),
   ).toBeVisible();
-  await card(page, 'Showcase lobby sign').getByRole('button', { name: 'Create order' }).click();
-  await save(page);
+  await card(page, 'Showcase lobby sign').getByRole('button', { name: 'New quote' }).click();
+  await page.getByLabel('Terms and delivery').fill('Includes delivery and installation.');
+  await save(page, 'Save quote');
+  await expect(page.getByText('An owner or manager can record customer acceptance.')).toBeVisible();
 
-  // Manager: release without deposit, then move the job into Fabrication.
+  // Manager: record evidence, create the order, release without a deposit, then start the job.
   await as(page, 'manager');
+  await page.getByRole('button', { name: 'Record acceptance' }).click();
+  await field(page, 'Accepted by').fill('Nadia · example');
+  await field(page, 'Acceptance reference').fill('Signed quotation · fictional example');
+  await save(page, 'Record acceptance');
+  await page.getByRole('button', { name: 'Create order' }).click();
+  await save(page, 'Create order');
+  await expect(page.getByText('Order created', { exact: true })).toBeVisible();
   await nav(page, 'Production');
   await card(page, 'Showcase lobby sign').getByRole('button', { name: 'Release' }).click();
   await field(page, 'Release because').selectOption('manager');

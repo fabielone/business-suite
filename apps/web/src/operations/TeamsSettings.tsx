@@ -1,5 +1,18 @@
-import { useState } from 'react';
-import { DEFAULT_HOURS, active, activeTeams, hoursOf, type Team } from '@suite/core/operations';
+import { useMemo, useState } from 'react';
+import {
+  DEFAULT_HOURS,
+  active,
+  activeTeams,
+  hoursOf,
+  type Team,
+  type Contact,
+  ROLE_GRANTS,
+  DEMO_PEOPLE,
+  actorScope,
+  orderJobs,
+  projectForActor,
+  workspaceData,
+} from '@suite/core/operations';
 import { Badge, Button, Panel } from './components';
 import type { PageProps } from './pages';
 
@@ -31,12 +44,122 @@ const ZONES = [
 ];
 
 type Draft = { id: string; name: string; memberIds: string[]; leadIds: string[]; alert: string };
+type TeamProps = PageProps & {
+  members?: { memberId?: string | null; role: string; active: boolean }[];
+  example?: boolean;
+};
+
+/** Read-only simulation. Never assume the selected member's live identity or submit a command. */
+function AccessPreview({ p, people }: { p: TeamProps; people: Contact[] }) {
+  const [picked, setPicked] = useState('');
+  const [trial, setTrial] = useState('');
+  const person = people.find((c) => c.id === picked) ?? people[0]!;
+  const account = p.members?.find((m) => m.memberId === person.id && m.active);
+  const current = p.example
+    ? DEMO_PEOPLE.find((d) => d.email === person.email)?.role
+    : account?.role;
+  const role = trial || current || 'production';
+  const grants = ROLE_GRANTS[role]!;
+  const { jobs, tasks, scope } = useMemo(() => {
+    const actor = { grants, memberId: person.id, email: '' };
+    const visible = projectForActor(workspaceData(p.data, p.ws), actor);
+    return {
+      jobs: active(visible.projects)
+        .flatMap(orderJobs)
+        .filter((j) => j.stage !== 'Closed').length,
+      tasks: active(visible.tasks).filter((t) => !t.done).length,
+      scope: actorScope(visible, p.ws.id, actor),
+    };
+  }, [p.data, p.ws, person.id, grants]);
+  const names = (ids: string[]) =>
+    activeTeams(p.ws)
+      .filter((team) => ids.includes(team.id))
+      .map((t) => t.name)
+      .join(', ');
+  const work = p.ws.modules.includes('work');
+  return (
+    <Panel title="Access preview">
+      <div className="op-form-grid">
+        <label>
+          Team member
+          <select
+            value={person.id}
+            onChange={(e) => {
+              setPicked(e.target.value);
+              setTrial('');
+            }}
+          >
+            {people.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.position ? ' · ' + c.position : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Preview role
+          <select value={role} onChange={(e) => setTrial(e.target.value)}>
+            {Object.keys(ROLE_GRANTS).map((key) => (
+              <option key={key} value={key}>
+                {key}
+                {key === current ? ' (current)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div aria-live="polite">
+        <p className="op-caption">
+          {current ? `Current role is ${current}.` : 'No active account linked.'} Previewing a role
+          leaves account permissions unchanged.
+        </p>
+        <div className="op-team-grid">
+          <div className="op-team-card">
+            <strong>{names(scope.myTeams) || 'No team membership'}</strong>
+            <small>
+              {grants.includes('work.assign')
+                ? 'Manages every team'
+                : scope.ledTeams.length
+                  ? 'Leads ' + names(scope.ledTeams)
+                  : 'No team supervision'}
+            </small>
+          </div>
+          <div className="op-team-card">
+            <strong>
+              {jobs} open jobs · {tasks} open tasks
+            </strong>
+            <small>
+              {work && grants.includes('work.read')
+                ? 'All orders'
+                : work
+                  ? 'Assigned work, team queues and supervised jobs'
+                  : 'Work module disabled'}
+            </small>
+          </div>
+          <div className="op-team-card">
+            <strong>
+              {grants.includes('prices.read') && work
+                ? 'Can see order prices'
+                : 'Order prices hidden'}
+            </strong>
+            <small>
+              {p.ws.modules.includes('money') && grants.includes('money.pay')
+                ? 'Can record payments'
+                : 'Cannot record payments'}
+            </small>
+          </div>
+        </div>
+      </div>
+    </Panel>
+  );
+}
 
 /**
  * Teams (departments) and the business hours that time unclaimed-work alerts. Teams decide
  * where work waits and who sees it; they never change what a role may do.
  */
-export function TeamsSettings(p: PageProps) {
+export function TeamsSettings(p: TeamProps) {
   const manage = p.grants.includes('workspace.manage');
   const teams = activeTeams(p.ws);
   const people = active(p.data.contacts.filter((c) => c.workspaceId === p.ws.id)).filter(
@@ -77,9 +200,9 @@ export function TeamsSettings(p: PageProps) {
         }
       >
         <p className="op-caption">
-          Tasks can go to a whole team (up for grabs: any member claims it) or to one person.
-          Members see their own teams’ work, never another team’s. Teams do not change what
-          someone’s role allows, and production never sees prices.
+          Send jobs and tasks to a person or a team queue. A production lead supervises only the
+          teams where you mark them as lead. Positions describe the work. Account roles control
+          access.
         </p>
         {teams.length === 0 && manage && (
           <Button onClick={() => void save('team.defaults', {})}>
@@ -100,7 +223,7 @@ export function TeamsSettings(p: PageProps) {
               <span>
                 <Badge tone="info">Alert after {alertLabel(team.alert)}</Badge>
               </span>
-              {!team.leadIds.length && <small>No lead: alerts go to owners and managers.</small>}
+              {!team.leadIds.length && <small>Owners and managers receive task alerts.</small>}
               {manage && (
                 <div className="op-row-actions">
                   <button onClick={() => edit(team)}>Edit</button>
@@ -140,7 +263,7 @@ export function TeamsSettings(p: PageProps) {
               />
             </label>
             <label>
-              Alert the lead when work waits unclaimed for
+              Alert the lead when a task waits unclaimed for
               <select
                 value={draft.alert}
                 onChange={(e) => setDraft({ ...draft, alert: e.target.value })}
@@ -155,6 +278,10 @@ export function TeamsSettings(p: PageProps) {
             </label>
             <fieldset className="wide">
               <legend>Members and leads</legend>
+              <small>
+                Leads receive task alerts. Supervising the team also requires the lead role or
+                manager access.
+              </small>
               {people.length === 0 && (
                 <small>Add team members in People first (type: member).</small>
               )}
@@ -175,10 +302,12 @@ export function TeamsSettings(p: PageProps) {
                       }
                     />
                     {c.name}
+                    {c.position ? ' · ' + c.position : ''}
                   </label>
                   <label>
                     <input
                       type="checkbox"
+                      aria-label={`Lead · ${c.name}`}
                       disabled={!draft.memberIds.includes(c.id)}
                       checked={draft.leadIds.includes(c.id)}
                       onChange={(e) =>
@@ -207,6 +336,9 @@ export function TeamsSettings(p: PageProps) {
           </p>
         )}
       </Panel>
+      {p.grants.includes('members.manage') && people.length > 0 && (
+        <AccessPreview p={p} people={people} />
+      )}
       <Panel title="Business hours">
         <p className="op-caption">
           Unclaimed-work alerts only count time while the business is open, so work left on Friday

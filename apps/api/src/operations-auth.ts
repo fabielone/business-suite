@@ -110,7 +110,7 @@ export function operationsAuth(
     );
     setCookie(reply, secret, 7 * 86400);
   };
-  const authenticate = async (request: FastifyRequest): Promise<Identity> => {
+  const sessionIdentity = async (request: FastifyRequest): Promise<Identity> => {
     if (request.headers.authorization)
       return identityFromToken(request.headers.authorization.replace(/^Bearer /i, ''));
     const secret = cookie(request);
@@ -142,6 +142,17 @@ export function operationsAuth(
         return identity;
       }
     });
+  };
+  const authenticate = async (request: FastifyRequest): Promise<Identity> => {
+    const identity = await sessionIdentity(request);
+    // A cookie belongs to the whole origin. A second tab may have signed in
+    // since an offline queue was unlocked. Never replay it as another user.
+    const expected = request.headers['x-wezut-account'];
+    if (expected !== undefined && expected !== identity.id)
+      throw fail(
+        'The signed-in account changed. Lock this device and sign in to the original account to synchronize.',
+      );
+    return identity;
   };
   const attempts = new Map<string, { count: number; reset: number }>();
   const limit = (request: FastifyRequest) => {

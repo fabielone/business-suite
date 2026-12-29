@@ -129,7 +129,7 @@ test('only reviewers clock other people; workers log time only on their own jobs
   );
 });
 
-test('workers read only their own hours; reviewers read everyone’s', () => {
+test('workers read their own hours, leads review their teams, finance reviews everyone', () => {
   const data = demoData(NOW);
   const ws = data.workspaces.find((w) => w.id === 'insignia')!;
   const scoped = workspaceData(data, ws);
@@ -138,7 +138,10 @@ test('workers read only their own hours; reviewers read everyone’s', () => {
   assert.ok(alexOnly.length > 0 && alexOnly.length < total);
   assert.ok(alexOnly.every((e) => e.memberId === id(data, 'installer')));
   assert.equal(projectForActor(scoped, person('finance')).timeEntries.length, total);
-  assert.equal(projectForActor(scoped, person('lead')).timeEntries.length, total);
+  const teamHours = projectForActor(scoped, person('lead')).timeEntries;
+  const team = ws.teams!.find((t) => t.id === 'production')!;
+  assert.ok(teamHours.length > 0 && teamHours.length < total);
+  assert.ok(teamHours.every((e) => team.memberIds.includes(e.memberId)));
   assert.equal(
     projectForActor(scoped, { grants: ROLE_GRANTS.viewer!, email: '' }).timeEntries.length,
     0,

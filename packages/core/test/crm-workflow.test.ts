@@ -48,7 +48,24 @@ test('one Project leads to several numbered Orders, each created explicitly', ()
       .map((o) => o.number),
     [1, 2],
   );
-  const next = act(data, as('manager'), 'deal.convert', { id: deal.id, title: 'Phase 3' });
+  const offer = act(data, as('manager'), 'quote.revise', {
+    id: deal.id,
+    previousQuoteId: deal.quotes!.at(-1)!.id,
+    lines: [{ description: 'Phase 3', quantity: 1, unitMinor: 150000 }],
+    terms: 'Includes delivery.',
+  });
+  const quoteId = offer.deals.find((d) => d.id === deal.id)!.quotes!.at(-1)!.id;
+  const accepted = act(offer, as('manager'), 'quote.accept', {
+    id: deal.id,
+    quoteId,
+    by: 'Example client',
+    evidence: 'Signed offer',
+  });
+  const next = act(accepted, as('manager'), 'deal.convert', {
+    id: deal.id,
+    title: 'Phase 3',
+    quoteId,
+  });
   const created = orders(next).at(-1)!;
   assert.equal(created.number, 3);
   assert.equal(created.status, 'planned');
@@ -134,7 +151,17 @@ test('jobs cannot move before release; only the assignee, a lead or a manager mo
       }),
     /Only the assigned team member/,
   );
-  act(data, as('lead'), 'job.move', {
+  assert.throws(
+    () =>
+      act(data, as('lead'), 'job.move', {
+        orderId: first.id,
+        jobId: fabrication!.id,
+        stage: 'Delivered',
+      }),
+    { code: 'ACTION_DENIED' },
+    'an unlinked lead cannot move work',
+  );
+  act(data, as('lead', 'sam@example.com'), 'job.move', {
     orderId: first.id,
     jobId: fabrication!.id,
     stage: 'Delivered',
@@ -159,7 +186,11 @@ test('closing every job completes the order', () => {
 });
 
 test('tasks are completed by the assignee, their team lead or a manager', () => {
-  const data = insignia();
+  const source = insignia();
+  const data = act(source, as('manager'), 'task.save', {
+    ...source.tasks[0]!,
+    teamId: 'production',
+  });
   const task = data.tasks.find((t) => t.workspaceId === 'insignia')!;
   assert.equal(task.assigneeId, member(data, 'alex@example.com'));
   assert.throws(
@@ -190,7 +221,11 @@ test('production sees only its assigned pieces of released and unreleased orders
   const nobody = projectForActor(data, as('production', 'someone@example.com'));
   assert.equal(nobody.projects.length, 0);
   const lead = projectForActor(data, as('lead', 'sam@example.com'));
-  assert.equal(lead.projects.length, 2, 'team lead sees all production work');
+  assert.deepEqual(
+    lead.projects.flatMap((order) => orderJobs(order).map((job) => job.name)),
+    ['Fabrication'],
+    'personal assignments to other people stay private even from a lead',
+  );
   assert.ok(lead.projects.every((o) => o.amountMinor === 0));
   assert.equal(lead.deals.length, 0);
   const manager = projectForActor(data, as('manager'));

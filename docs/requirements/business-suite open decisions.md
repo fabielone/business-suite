@@ -1,6 +1,6 @@
 ---
 tags: [business-suite, decisions, discovery]
-updated: 2026-12-26
+updated: 2026-12-29
 aliases: ["Wezut open decisions"]
 ---
 # Wezut open decisions
@@ -45,6 +45,7 @@ aliases: ["Wezut open decisions"]
 | BS-DEC-032 | Resolved 2026-11-03: a manager can complete other people's tasks, as can the assignee and their team lead | Task permissions, audit | Record who completed each task |
 | BS-DEC-033 | Resolved 2026-11-03: a manager can release an Order into production without a deposit and must give a reason | Release grant, activity history | Record actor, basis and reason; release never implies payment |
 | BS-DEC-034 | Resolved 2026-11-03: an Order split between team members shows one "Order / Job" card per piece; a shared marker shows the pieces belong to the same Order; each team member sees only their pieces; an unsplit Order is one card | Worker screens, Job records | Jobs are real records assigned to members |
+| BS-DEC-035 | 2026-12-29 The owner requested implementation of an AI-native Wezut first release, emphasizing staff permissions and workflows around Orders across business types. | [business-suite modules and workflows](<business-suite modules and workflows.md>) | NOTE-027 proposes an initial implementation. Open policy decisions, launch checks and merge ownership remain. |
 
 ## Confirmed delivery correction
 On 2026-10-23 the human required offline-first operation and native multiplatform apps. BS-PROD-003/010 now state the current requirement. BS-DEC-020 retains its ID for unresolved policy detail; whether offline is needed is no longer unanswered. Historical reports and the interview snapshot remain unchanged as dated evidence.
