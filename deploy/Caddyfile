@@ -1,0 +1,37 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+# TLS terminates at the trusted ingress. Never publish the container port.
+{$WEB_LISTENER::8080} {
+	bind {$WEB_BIND:0.0.0.0}
+	root * {$WEB_ROOT:/srv}
+	encode gzip
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		X-Robots-Tag "noindex, nofollow"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+	}
+	handle_path /sharedapi/* {
+		header Cache-Control "no-store"
+		@blocked not path /healthz /v2/* /v1/*
+		respond @blocked 404
+		reverse_proxy {$API_UPSTREAM:api:4310} {
+			header_up X-Forwarded-Proto https
+			header_down Cache-Control "no-store"
+		}
+	}
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle {
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

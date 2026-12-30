@@ -1,48 +1,52 @@
-# Local development and deployment boundary
+# Local development
 
-## Fastest safe start
+## Repositories
+
+`business-suite` contains the Wezut browser, desktop and mobile clients plus the offline queue. The [backend repository](https://github.com/fabielone/backend) owns `platform/`, including the API, domain rules, SDK, migrations, infrastructure and server tests. The two checkouts can live side by side. There is no need to start a database to work on the frontend.
+
+The client lockfile pins the platform packages in `vendor/suite-core-0.0.1.tgz` and `vendor/suite-sdk-0.0.1.tgz`. Change those packages at their source in `backend/platform/packages` and update them together with the client lockfile. Run `npm run platform:verify` in Wezut to verify the package manifest and installed client dependencies. Do not edit the installed copies. The server validates all live commands even if a client has already checked a pending change locally.
+
+## Frontend only
+
+Use a Node version accepted by the root manifest. From `business-suite`, install with `npm ci`. The [showcase account](demo-account.md) runs on loopback using fictional data and the installed packages. It works without a backend checkout. To run the operations UI against an authorized development API, configure the public API base as described in the [release guide](first-release.md) and omit `?demo=1`.
+
+| Command | Result |
+|---|---|
+| `npm run check` and `npm test` | Type checks and client tests, including the offline queue |
+| `npm run build` | Setup-only browser build |
+| `npm run build:release` | Operations browser build in `apps/web/dist-operations` |
+| `npm run test:demo` | Chromium tests of the browser-only showcase |
+
+Install Chromium once with `npx playwright install chromium` for browser tests.
+
+## Local API fixtures and integration tests
+
+Use a compatible [platform checkout](https://github.com/fabielone/backend) when testing across the HTTP boundary. With sibling repositories, run the following from `business-suite`.
 
 ```sh
-npm ci
+npm --prefix ../backend/platform ci
+npm --prefix ../backend/platform run build
 npm run demo:offline
 ```
 
-Use Node22.13+ (within22),24.3+ (within24), or26+. The launcher builds `@suite/core`, `@suite/offline` and the demo web shell, then serves the build with the explicit ephemeral demo API. `npm run demo` remains the hot-reload development option; offline reopening needs the built shell. Visit `http://127.0.0.1:5178`. Ctrl-C stops both process groups. Fictional data resets on the next API start. The UI stores captured intents durably before attempting sync. Local-save acknowledgement is distinct from server acceptance. A previously downloaded authorized snapshot remains usable offline; a device without one must connect once. There is no generated-success fallback.
+For a different checkout, substitute its path in the first two commands and set `SUITE_BACKEND_ROOT` to the backend repository root, one level above `platform/`. The frontend's integration launchers call the platform's npm scripts in that directory. They do not import service source.
 
-Demo roles are an inspection tool. They do not implement real account login. Never host the demo publicly or use it for business records. The real API entry point ignores demo identity headers.
+Visit `http://127.0.0.1:5178` for the Work and Money demo. `npm run demo:offline` uses a built shell for offline reopening. `npm run demo` gives hot reload. Both use an ephemeral local API on port 4310. Ctrl-C stops the processes. Restarting the API resets its fictional data and changes the demo session. Device queues survive independently. Never enter customer records or expose a demo to the network.
 
-For native setup and simulator/emulator commands read `apps/mobile/README.md`; use `npm run mobile:demo` alongside the API. Bundle checks: `npm run build:mobile` and `npm run build:mobile:demo`. Neither produces signed installable binaries.
+Stop any running demo first. Each integration suite starts its own temporary services.
 
-## Desktop development and local packages
+| Command | Coverage |
+|---|---|
+| `npm run test:e2e` | Connected Work and Money flows, offline queue and setup-only gate |
+| `npm run test:offline` | Offline reopening, reload persistence and reconnection |
+| `npm run build:release` then `npm run test:release` | Built operations UI with signed test sessions and the platform API |
+| `npm run build:desktop:renderer`, `npm run build:desktop:demo`, then `npm run test:desktop` | Electron with isolated profiles and a controllable service outage |
 
-Keep the demo API running (`npm run dev:demo --workspace @suite/api`, after shared builds) and run `npm run desktop:demo` in another terminal. Screens are bundled locally, so the desktop shell does not need Vite. `npm run desktop` opens the separate setup-only variant. Default packaging commands: `npm run package:desktop:mac` and `npm run package:desktop:win`; append `:demo` for explicit fictional-demo packages. Outputs are ignored under `apps/desktop/artifacts/<mode>`. These local packages are unsigned and not notarized.
+Run API and business-rule tests with `npm --prefix ../backend/platform test`. The real PostgreSQL checks require a disposable database and the separate instructions in `backend/platform/tests/postgres/README.md`. Only the backend repository owns database setup, runtime grants and deployment.
 
-Run `npm run build:desktop:renderer` then `npm run build:desktop:demo` before `npm run test:desktop`; tests need both renderer variants and the staged demo shell. The test-only API models network loss without resetting its database. Tests use isolated temporary profiles; packaged apps ignore test profile overrides. Read `apps/desktop/README.md` before changing profiles, API transport or packaging.
+## Native clients
 
-## Real PostgreSQL development path (not yet live-verified)
-
-`compose.yaml` creates a separate local database on loopback port 5439. It does not modify the existing Mac mini backend, domains or tunnels. Docker must be running; it was unavailable during initial inspection on 2026-10-23.
-
-1. Copy `.env.example` to `.env`, set a local database-bootstrap password, and configure a separate restricted-runtime database URL. See `db/README.md` for the exact runtime grants. Do not commit `.env`.
-2. Run `npm run db:start` when Docker is available.
-3. Build core with `npm run build --workspace @suite/core`. Put the schema administrator URL in an ignored `.env.migrations` file as `DATABASE_URL`, then run `node --env-file=.env.migrations --import tsx apps/api/src/migrate.ts`. Do not reuse this administrator as the API account.
-4. Provision a separate limited runtime role, membership and grants; test business isolation against that role. The local Compose bootstrap user is for development administration only.
-5. Supply the real authentication issuer/audience and one supported verification mechanism. Validate it against the actual provider before enabling any live UI. The example hosts are placeholders.
-6. Build the API with `npm run build --workspace @suite/api`, then run `node --env-file=.env apps/api/dist/server.js`. The frontend sign-in/onboarding flow remains to be implemented; a default web build shows setup information.
-
-The migration/server commands above and `db/README.md` are provided for later integration; `verification.md` distinguishes the commands actually exercised from this unrun live-database procedure. The supplied database image is a development baseline. Production image pinning, backups/restore, permissions, monitoring, TLS/reverse proxy, bounded request rates and rollout/rollback are separate launch work.
-
-## Useful checks
-
-- `npm run check`: shared package build and workspace TypeScript checks.
-- `npm test`: API/domain/authorization checks against embedded PostgreSQL plus durable-queue semantics using a serialized JSON store adapter.
-- `npm run build`: shared packages, API and browser; default web build keeps local-demo identity disabled.
-- `npm run build:demo`: explicitly demo-only browser build for local preview.
-- `npm run test:e2e`: Chromium connected UI tests; installs require `npx playwright install chromium` once.
-
-If a check fails, report the actual error and scope. Never record a written test as a passing test. PGlite can validate SQL and application paths, but it does not prove real network PostgreSQL behavior, locking under multiple connections or deployment readiness.
-
-- `npm run test:offline`: built-shell reopening with network disabled, reload persistence, reconnect exactly once and pending completion.
+[Mobile setup](../apps/mobile/README.md) describes the simulator and emulator. [Desktop setup](../apps/desktop/README.md) covers local packages, profiles and the restricted bridge. Local bundles do not establish physical-device behavior, signing or store readiness.
 
 ## Requirements synchronization
 

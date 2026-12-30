@@ -1,6 +1,6 @@
 ---
 tags: [business-suite, architecture, decisions]
-updated: 2026-12-26
+updated: 2026-12-30
 aliases: ["Wezut architecture"]
 ---
 # Wezut architecture
@@ -17,7 +17,7 @@ The human's later NOTE-008 instruction supersedes web-first/native-later. Offlin
 Local storage owns the durable unsent intent and a last-authorized read snapshot; the server owns accepted shared business facts and all consequential permission/version decisions. These are not two independent financial ledgers. The initial client keeps queued intent separate from confirmed snapshots, so pending expense capture never looks approved/paid and pending closure never silently changes authoritative job state. A client command outbox is distinct from a future server integration outbox.
 
 ## Current evidence and proposed destination
-The new local repository is [Desktop business-suite](../..). Its initial contract selects React/Vite, Fastify/TypeScript, shared domain helpers and PostgreSQL migration files. The coordinating agent reported Git initialization and installed packages while implementation was in progress. That report is not this agent's code audit or a production-readiness finding. Actual implemented paths and checks belong in [Wezut roadmap](<business-suite roadmap.md>).
+BS-DEC-036 assigns the shared platform to the backend repository under `platform/`. That repository owns the Fastify API, TypeScript business rules and client SDK, ordered PostgreSQL migrations, backend tests and deployment definitions. The business-suite repository owns Wezut's web, mobile and desktop clients, device storage and offline sync. Each client consumes versioned platform packages and the authorized HTTP API. Offline predictions are provisional. The server checks membership, module, action, scope and state on every accepted operation. Websites and marketplaces can connect through their own scoped channel adapters. Preserve separate infrastructure and data for unrelated services. The Oracle test deployment pairs a reviewed backend revision with an exact web client commit. A single HTTPS hostname serves the web client and proxies its API calls. Database and identity services stay private. Repository changes alone do not migrate accounts, live databases or traffic.
 
 The current host direction is Oracle with on-demand local Docker; Cloudflare/Fly placement remains an engineering proposal in Hosting and recovery (Obsidian reference). Infrastructure inventory (Obsidian reference) separates actual evidence from that target. Older Vercel/permanent-Mac choices do not govern this unified design. Real PostgreSQL validation remains required for RLS, migrations and concurrency; a lightweight database substitute cannot establish those results.
 

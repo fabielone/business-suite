@@ -1,5 +1,7 @@
 # Operations API security review — 2026-11-17
 
+**Reading the historical evidence after NOTE-028.** Paths and commands below refer to their original revisions. The [current repository map](source-map.md) places the API, business rules, schema, server tests and deployment tools in `backend/platform`. Use the [current test instructions](local-development.md) to repeat checks. These past results do not certify a new deployment.
+
 Scope: the `/v2` operations API (`apps/api/src/app.ts`, `operations.ts`, `operations-auth.ts`, `static-app.ts`), the shared authorization in `packages/core/src/operations/production.ts`, and the row-level security in `db/migrations/002`–`005`. Method: reading the code, then a test for each suspected problem. This is one reviewer's bounded pass (NOTE-020), not a penetration test and not an audit of the `/v1` routes, the clients, the sign-in service or the host.
 
 ## Fixed in this change

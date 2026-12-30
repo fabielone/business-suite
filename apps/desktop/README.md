@@ -6,21 +6,22 @@ The default **Wezut** app opens a setup screen. The separate **Wezut Demo** app 
 
 ## Build and launch
 
-From the repository root after the coordinating dependency install:
+After `npm ci` in the Wezut repository, build and launch the setup-only variant.
 
-    npm run build -w @suite/core
     npm run build -w @suite/offline
     npm run build -w @suite/web -- --mode desktop
     npm run build -w @suite/desktop
     npm run start -w @suite/desktop
 
-For the explicit fictional demo:
+For the fictional demo, prepare the [platform checkout](../../docs/local-development.md#local-api-fixtures-and-integration-tests). The commands below assume a sibling backend repository.
 
-    npm run build -w @suite/core
+    npm --prefix ../backend/platform ci
+    npm --prefix ../backend/platform run build
+
     npm run build -w @suite/offline
     npm run build -w @suite/web -- --mode desktop-demo
     npm run build:demo -w @suite/desktop
-    npm run dev:demo -w @suite/api
+    npm --prefix ../backend/platform run demo
 
 Keep the demo API running and, in another terminal, launch:
 

@@ -1,12 +1,14 @@
 # Integrations, webhooks and AI suggestions
 
-**Proposed 2026-11-04. Nothing in this note is implemented.** It records the direction for connecting Wezut to outside tools and for adding AI help, so that later slices do not each invent their own approach. The canonical vault notes still need to be updated once the owner accepts or changes these proposals.
+**Historical proposal from 2026-11-04.** It records the direction for connecting Wezut to outside tools and for adding AI help, so that later slices do not each invent their own approach. The canonical vault notes still need to be updated once the owner accepts or changes these proposals.
+
+For current behavior see the [reviewed rule assistant](first-release.md), [lead intake](lead-intake.md) and [source map](source-map.md). The backend platform owns trigger matching, persistence, permissions and provider calls. Wezut displays proposals for review. The broader integration ideas below remain proposals.
 
 ## Decision summary (Proposed)
 
 | ID | Proposal |
 |---|---|
-| INT-P-01 | Business automations stay **in the application** ([automations.ts](../packages/core/src/operations/automations.ts)). No external workflow engine runs Wezut rules. |
+| INT-P-01 | Business automations stay **in the application** (`backend/platform/packages/core/src/operations/automations.ts`). No external workflow engine runs Wezut rules. |
 | INT-P-02 | Outside tools (n8n, Zapier, Make, custom scripts) connect only **at the edge**: signed outbound webhooks, plus scoped inbound keys that issue ordinary commands. |
 | INT-P-03 | Wezut does **not host, bundle or embed n8n**. A workspace may connect its own instance like any other webhook consumer. |
 | INT-P-04 | AI never changes records by itself. It creates **proposals** that a member accepts, and accepting runs a normal command with that member's own permissions. |
@@ -31,7 +33,7 @@ An external engine would sit outside the workspace context, the permission check
 
 ### Transactional outbox
 
-`save()` in [operations.ts](../apps/api/src/operations.ts) already writes each new audit entry in the transaction that applies the change, including entries for the automations that change set off. In that same transaction it would also insert one row per matching subscription into a new `suite_outbox` table:
+`save()` in `backend/platform/apps/api/src/operations.ts` already writes each new audit entry in the transaction that applies the change, including entries for the automations that change set off. In that same transaction it would also insert one row per matching subscription into a new `suite_outbox` table:
 
 ```
 suite_outbox(space_id, id, subscription_id, event_type, payload jsonb,

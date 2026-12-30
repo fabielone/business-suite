@@ -17,7 +17,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'npm run build --workspace @suite/core --workspace @suite/offline && npm run dev --workspace @suite/web -- --mode operations --port 5191',
+      'npm run build --workspace @suite/offline && npm run dev --workspace @suite/web -- --mode operations --port 5191',
     url: 'http://127.0.0.1:5191/',
     reuseExistingServer: false,
     timeout: 120000,

@@ -4,11 +4,15 @@ Wezut is one modular application that will eventually replace CRM and CocinaCost
 
 Wezut is the confirmed product name (NOTE-026). Keep existing repository, package, backend and storage identifiers stable. The canonical notes use Wezut titles and retain their `business-suite` paths.
 
+## Repository boundary (NOTE-028)
+
+This checkout owns Wezut client apps, their offline engine and client packaging. The separate backend repository owns the shared business API, rules, SDK, database migrations and operations under `platform/`. Use the versioned packages described in `vendor/README.md`. Change their sources and run server checks from the backend repository. Keep its private configuration and unrelated services out of client builds. No checkout of the private platform is required to build Wezut or run the browser-only showcase.
+
 ## Start here
 - Read README.md, docs/implementation-contract.md, and docs/interview-snapshot.json.
 - External contributors can use docs/requirements without access to private notes or infrastructure. Propose documentation changes in pull requests; the maintainer reconciles accepted changes into the canonical notes before re-export.
 - Canonical product requirements: `/Users/fabiel/Library/Mobile Documents/iCloud~md~obsidian/Documents/obnotes/business-suite/business-suite hub.md`.
-- Maintainer agents with vault access: read the vault's `AGENTS.md`, `_management/Working together.md` and the current task. External contributors follow CONTRIBUTING.md and the portable requirements instead. NOTE-007 is the historical initial foundation; NOTE-008 records offline-first/native continuation. NOTE-009 records Windows/macOS desktop implementation. NOTE-010 records the authorized Docker backend and GitHub publication; NOTE-011 records public release and licensing. Read `docs/offline-contract.md` before changing data access or client code, `apps/desktop/README.md` for shell/bridge boundaries, and `docs/shared-backend.md` plus `ops/lean-backend/README.md` before deployment work.
+- Maintainer agents with vault access: read the vault's `AGENTS.md`, `_management/Working together.md` and the current task. External contributors follow CONTRIBUTING.md and the portable requirements instead. NOTE-007 is the historical initial foundation; NOTE-008 records offline-first/native continuation. NOTE-009 records Windows/macOS desktop implementation. NOTE-010 records the authorized Docker backend and GitHub publication; NOTE-011 records public release and licensing. Read `docs/offline-contract.md` before changing data access or client code, `apps/desktop/README.md` for shell/bridge boundaries, and `deploy/README.md` and the relevant backend platform instructions before deployment work.
 - Interview snapshot is historical evidence. Vault decisions and later human directions supersede it; unresolved answers remain unresolved.
 
 ## Making a change

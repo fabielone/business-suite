@@ -2,6 +2,8 @@
 
 Public contributors should start with [CONTRIBUTING.md](../CONTRIBUTING.md), repository `AGENTS.md` and the [portable requirements](requirements/README.md). Private Obsidian or infrastructure access is not required. The coordination procedure below is for maintainer agents with vault access; external contributors use GitHub issues/pull requests and the maintainer reconciles accepted requirements changes into the canonical notes. Repository source and actual test output establish implementation facts. Human instructions override stale notes.
 
+See the [source map](source-map.md) for repository ownership. The [frontend checks](local-development.md#frontend-only) and browser showcase work from this checkout. Platform integrations need a compatible backend checkout. Change shared policy and SDK source in `backend/platform`, then update Wezut's pinned artifacts.
+
 ## Start a scoped change
 
 1. Inspect the current task board, task record and repository status. A proposed backlog item is not by itself a human assignment.

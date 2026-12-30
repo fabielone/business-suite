@@ -13,7 +13,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "@suite/core": "0.0.1",
-    "@suite/offline": "0.0.1"
+    "@suite/offline": "0.0.1",
+    "@suite/sdk": "0.0.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

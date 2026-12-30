@@ -32,8 +32,8 @@ Production workers and leads receive no quotes, agreed amounts, release reasons,
 
 ## Implementation and checks
 
-Teams are stored in workspace settings. Jobs and tasks have an optional team ID. The server re-evaluates current membership and assignment on writes. The browser preview and server share the scope checks in `packages/core/src/operations/production.ts`. Only explicit local examples retain the legacy email-based match and ambiguous matches receive no assignments.
+Teams are stored in workspace settings. Jobs and tasks have an optional team ID. The server re-evaluates current membership and assignment on writes. The browser preview and server share the scope checks through `@suite/core`, maintained in `backend/platform/packages/core/src/operations/production.ts`. Only explicit local examples retain the legacy email-based match and ambiguous matches receive no assignments.
 
-The test cases in `packages/core/test/production-access.test.ts`, `teams.test.ts`, `time.test.ts` and `crm-workflow.test.ts` cover permission and transition boundaries. The browser walkthrough in `tests/demo/team-access.spec.ts` uses fictional data. It cannot establish a hosted login or a live deployment.
+The test cases in `backend/platform/packages/core/test/production-access.test.ts`, `teams.test.ts`, `time.test.ts` and `crm-workflow.test.ts` cover permission and transition boundaries. The browser walkthrough in `tests/demo/team-access.spec.ts` uses fictional data. It cannot establish a hosted login or a live deployment.
 
 Automatic round-robin assignment, automatic routing to teams, job queue reminders, custom per-person permission templates and holiday calendars remain outside this implementation.

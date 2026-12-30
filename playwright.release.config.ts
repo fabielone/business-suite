@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { platformDirectory } from './scripts/platform.mjs';
 export default defineConfig({
   testDir: './tests/release',
   workers: 1,
@@ -13,10 +14,30 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'off',
   },
-  webServer: {
-    command: 'node --import tsx tests/release/serve.ts',
-    url: 'http://127.0.0.1:5194/sharedapi/healthz',
-    reuseExistingServer: false,
-    timeout: 45000,
-  },
+  webServer: [
+    {
+      command: 'npm run test:serve:release',
+      cwd: platformDirectory('test:serve:release'),
+      url: 'http://127.0.0.1:5196/healthz',
+      reuseExistingServer: false,
+      timeout: 45000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+    },
+    {
+      command:
+        process.env.WEZUT_TEST_CADDY === '1'
+          ? 'caddy run --config deploy/Caddyfile'
+          : 'node --import tsx tests/release/serve.ts',
+      env: {
+        WEB_LISTENER: ':5194',
+        WEB_BIND: '127.0.0.1',
+        WEB_ROOT: 'apps/web/dist-operations',
+        API_UPSTREAM: '127.0.0.1:5196',
+      },
+      url: 'http://127.0.0.1:5194/sharedapi/healthz',
+      reuseExistingServer: false,
+      timeout: 45000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+    },
+  ],
 });

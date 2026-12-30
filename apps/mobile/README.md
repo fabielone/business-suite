@@ -6,12 +6,13 @@ Expo / React Native client for the same `@suite/offline` engine used by the web 
 
 Install dependencies from the repository root with the workspace lockfile. Expo 58 supports Node 22.13+, 24.3+, 26+, or 27+; this preview was bundled with Node 22. The host's Node 25 is outside Expo's supported range.
 
-Build the shared packages and start the local API from the repository root:
+From the Wezut repository, prepare the [platform checkout](../../docs/local-development.md#local-api-fixtures-and-integration-tests) for the fictional demo. The commands below assume sibling repositories.
 
 ```sh
-npm run build --workspace @suite/core
+npm --prefix ../backend/platform ci
+npm --prefix ../backend/platform run build
 npm run build --workspace @suite/offline
-npm run demo
+npm --prefix ../backend/platform run demo
 ```
 
 In another terminal, use a compatible Node runtime:

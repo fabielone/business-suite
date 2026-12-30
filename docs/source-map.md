@@ -1,46 +1,41 @@
-# Implemented source map and review entry points
+# Source map and review entry points
 
-This map covers NOTE-007, NOTE-008 and NOTE-009 local foundations. It does not replace the full product requirements. Read the canonical Obsidian hub or its portable snapshot in `docs/requirements` before extending behavior.
+NOTE-028 divides ownership between Wezut and the [shared backend](https://github.com/fabielone/backend). For a local setup, see [working with both repositories](local-development.md). The [release guide](first-release.md) covers the browser candidate. The [launch checklist](<requirements/business-suite launch readiness.md>) records the remaining scope.
 
-| Responsibility | Actual source | Current boundary |
+## Wezut clients
+
+Paths in this table start at the root of `business-suite`.
+
+| Area | Source | Responsibility |
 |---|---|---|
-| Desktop Windows/macOS | `apps/desktop/src/{main,preload,security,bridge}.ts`, `electron-builder.cjs` | Bundled React screens, isolated Electron renderer, narrow loopback transport, persistent profile; setup/demo distinct |
-| Desktop verification | `apps/desktop/test`, `tests/desktop` | Pure bridge/security tests and actual host Electron restart/reconnect checks; packaging is separate from Windows runtime |
-| Native Android/iOS | `apps/mobile/src/{App,client,sqliteStore,money}.ts*` | React Native UI + SQLite; simulator-only fictional demo; live/physical setup-only |
-| Shared offline semantics | `packages/offline/src/index.ts` | Durable intent queue, identity ownership, versions/epoch, conflicts and same-key replay; present engine demo-only |
-| Browser persistence and offline shell | `apps/web/src/offline.ts`, `offline-shell.ts`, `public/` | Atomic IndexedDB, precached build assets; no API service-worker cache |
-| Web shell and role-dependent screens | `apps/web/src/App.tsx`, `styles.css` | Overview, Work, Money; in-app view state at `/`, not a complete route/deep-link system |
-| Client command transport | `apps/web/src/api.ts`, `platform.ts` | Browser HTTP or isolated desktop bridge; explicit mode/scheme gate; no stored production credentials or fixture-success fallback |
-| Frontend/demo separation | `App.tsx`, `apps/web/vite.config.ts` | Explicit `demo` mode on loopback; default build shows setup screen |
-| HTTP contract and common errors | `apps/api/src/app.ts` | Workspace, jobs/create/close, expenses/submit/review, health; no uploads/payments |
-| Identity verification | `apps/api/src/auth.ts`, `server.ts` | Verified JWT subject, issuer, audience, expiry; server-controlled memberships and privileges; actual provider connection unverified |
-| Permissions, tenancy, retries, audit | `apps/api/src/context.ts` | Transaction-local context, active membership/module/grant checks, payload-bound command receipts, audit writes |
-| Work | `apps/api/src/jobs.ts` | Agreed price, member assignments, scoped reads, explicit authorized completion, versions |
-| Money | `apps/api/src/expenses.ts` | Business-only MXN, current user payer, missing-receipt reason, submission/review; approval is not payment |
-| Shared types and validation | `packages/core/src/index.ts` | Permission/action strings, DTOs, currency and amount limits, UUID/version/input rules |
-| Persistence | `apps/api/src/database.ts`, `db/migrations/001_work_money.sql` | PostgreSQL pool adapter; PGlite test/demo adapter; versioned checked migration, tenant RLS, audit immutability |
-| Demo fixture isolation | `apps/api/src/demo.ts`, `demo-fixtures.ts` | Fictional ephemeral data, fixed loopback/host/origin checks; never seeded by real migration/server |
-| Database setup boundary | `db/README.md`, `.env.example`, `compose.yaml` | Migration vs runtime grants; isolated local Compose only, not run in this task |
-| Backend verification | `apps/api/test/backend.test.ts` | 12 substantive scenarios including full API under restricted DB role in PGlite |
-| UI verification | `tests/e2e/work-money.spec.ts`, `playwright.config.ts` | Connected desktop/mobile workflows, response-loss retry, conflicts, revocation, setup gate |
-| Offline verification | `packages/offline/test`, `tests/offline`, `playwright.offline.config.ts` | Queue failure cases and real browser offline reload/reconnect tests; native runtime separate |
+| Operations web app | `apps/web/src/operations/{OperationsApp,pages,Settings,TeamsSettings}.tsx` | Workspace selection, authorized views, account links, team configuration and work queues |
+| Orders and automation | `apps/web/src/operations/{Commitments,OrderSharing,AutomationAssistant}.tsx` | Quote revisions, staff-recorded acceptance, customer tracking and follow-up previews |
+| Imports | `apps/web/src/operations/{Import,RecordImport}.tsx` | File mapping and review before authorized [import commands](data-import.md) |
+| Platform transport | `apps/web/src/operations/client.ts`, `vendor/platform-packages.json` | Pinned `@suite/sdk` HTTP client, account binding and the encrypted device vault |
+| Local showcase | `Run Wezut demo.command`, `playwright.demo.config.ts`, `tests/demo/` | Loopback preview of fictional data and roles from the installed `@suite/core` package |
+| Earlier Work and Money browser | `apps/web/src/{App.tsx,api.ts,offline.ts,platform.ts}` | Setup-only or explicit local demo, IndexedDB and desktop transport |
+| Offline queue and shell | `packages/offline/src/index.ts`, `apps/web/offline-shell.ts` | Persisted intent, conflicts, replay, cached build assets and offline reopening |
+| Native mobile | `apps/mobile/src/{App.tsx,client.ts,sqliteStore.ts}` | Android and iOS UI, SQLite and simulator demo |
+| Desktop | `apps/desktop/src/{main,preload,security,bridge}.ts` | Windows and macOS shell, persistent profile and restricted bridge |
+| Integration tests | `tests/{e2e,offline,desktop,release}/`, `scripts/platform.mjs` | Browser and desktop scenarios. Local runners start fixture commands in the separate platform checkout. |
+
+## Shared business platform
+
+Paths in this table start at `platform/` inside the backend repository. Make business rule changes here. Other clients can adopt the same HTTP contract independently of Wezut.
+
+| Area | Source | Responsibility |
+|---|---|---|
+| SDK | `packages/sdk/src/index.ts`, `packages/sdk/README.md` | Fetch transport, typed operations calls, tracking and channel integration examples |
+| Domain logic | `packages/core/src/operations/` | Command validation, role and record scope, quotes, orders, handover, money, teams, imports and automations |
+| API and identity | `apps/api/src/{app,auth,operations-auth,operations}.ts` | Authentication, workspace membership, command replay, transactions and authorized projections |
+| Customer tracking | `apps/api/src/order-sharing.ts` | Read-only order summaries, expiring capabilities and revocation |
+| Reviewed automation | `apps/api/src/automation-assistant.ts` | Authorization and optional provider requests |
+| Earlier Work and Money API | `apps/api/src/{context,jobs,expenses}.ts` | Version 1 workspace access, assignment, review and idempotency |
+| Persistence | `apps/api/src/database.ts`, `db/migrations/` | Ordered schema changes, startup checks, tenant isolation and immutable audit records |
+| Local fixtures | `apps/api/src/demo.ts`, `tests/browser/serve.ts`, `tests/desktop/server.ts` | Explicit loopback API, signed browser test sessions and controllable desktop outages |
+| Verification | `apps/api/test/`, `packages/core/test/`, `packages/sdk/test/`, `tests/postgres/` | API, domain, channel, concurrency and restricted database role tests |
+| Deployment | `Dockerfile`, `compose.oracle-staging.yaml`, `ops/` | Backend packaging and operator tools. No client build performs a deployment. |
 
 ## Wezut product name
 
 [Web titles](../apps/web/src/main.tsx), the [install manifest](../apps/web/public/manifest.webmanifest), [desktop packaging](../apps/desktop/electron-builder.cjs) and [mobile app configuration](../apps/mobile/app.json) set the names users see. The [icon renderer](../scripts/render-icons.mjs) generates desktop and mobile PNGs from the browser icon. The [Mac launcher](<../Run Wezut demo.command>) opens the operations demo. The rename leaves the app IDs, desktop profile and origin, browser storage keys, SQLite files and version 1 backup format unchanged.
-
-## Operations app additions
-
-| Responsibility | Actual source | Current boundary |
-|---|---|---|
-| Data import | `packages/core/src/operations/{intake,recordImport}.ts`, `*.import` commands in `commands.ts`, `apps/web/src/operations/{Import,RecordImport}.tsx` | People, companies, pipeline projects and orders from CSV (people also vCard); preview first; never payments, releases or automations. See `docs/data-import.md` |
-
-## What is deliberately absent from this slice
-
-No real sign-in/onboarding or permission-management UI; no deployed database; no private receipt store or OCR; no normal receipt-present/direct-posting flow; no reimbursement, payment, cash ledger, receivable/payable or actual profit calculations; no quote acceptance, CRM pipeline, time entry, trips, scheduling or inventory. Job creation supports basic assignments, not complete Resources. No legacy data imports, shared-backend changes, remote Git publication or cutover occurred.
-
-These are still product requirements, and the roadmap tracks them. Do not mark a requirement fulfilled merely because a related type, menu label, test fixture or proposed schema exists.
-
-## Next technical integration boundary
-
-Implement verified identity/onboarding and membership/grant administration, then private receipt capture with the confirmed approval rules. Before real money records, implement explicit obligations, settlements and partial allocations with correction semantics and multi-connection PostgreSQL tests. Validate the current real business workflow and the unresolved quote/job/inventory decisions when the dependent feature is built. The canonical roadmap explains sequencing; do not infer the user has dropped any required area.
