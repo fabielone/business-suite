@@ -44,7 +44,11 @@ Excel/Numbers files must be saved as CSV first. The import does not add an XLSX 
 
 `contact.import` (`contacts.write`, online only) takes up to 500 rows per command; the client sends larger files (up to 10,000 rows, 5 MB) in batches. Each batch is all-or-nothing, and an error names the file row. Existing people and companies are kept unchanged by default, or updated with the file's non-empty values. Repeated rows in one file are merged. Imports deliberately **do not run automations**, so old lists do not create a follow-up task per row.
 
-## Checks run
+## Current source and historical checks
+
+The [backend platform](local-development.md#repositories) maintains the `/v2` routes in `platform/apps/api`, intake rules in `platform/packages/core` and channel integration examples in `platform/packages/sdk/README.md`. Wezut hosts the UI. Keep intake keys in trusted server-side integrations.
+
+The results below describe the original implementation. Resolve server and test paths relative to `backend/platform` after NOTE-028.
 
 - `npm run check` and `npm test`: all workspace suites pass, including `packages/core/test/intake.test.ts` (parsing, mapping, deduplication, member protection, company rules, projection) and `apps/api/test/intake.test.ts` (PGlite: keys, JSON and form posts, retries, redirects, origins, revocation, honeypot, scoped form parser).
 - Example mode in the browser: imported a semicolon CSV containing a duplicate, an invalid email and a company-only row; checked the People and Companies tabs at desktop and 375 px widths.

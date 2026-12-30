@@ -1,6 +1,6 @@
 ---
 tags: [business-suite, process, backlog]
-updated: 2026-12-29
+updated: 2026-12-30
 aliases: ["Wezut change requests"]
 ---
 # Wezut change requests
@@ -25,6 +25,7 @@ Status values: New → Clarifying → Specified → In task → Done / Dropped.
 | CR-004 | 2026-12-23 | Support separate domains for different markets and industries. | Wezut hosting and invitation links | In task | [Wezut open decisions](<business-suite open decisions.md>) BS-DEC-001 · [Wezut security privacy and operations](<business-suite security privacy and operations.md>) | NOTE-025 (Obsidian reference) |
 | CR-005 | 2026-12-26 | Rename the product to Wezut and update the Obsidian notes. | Product name and documentation | In task | [Wezut open decisions](<business-suite open decisions.md>) BS-DEC-001 · [Wezut screens and flows](<business-suite screens and flows.md>) | NOTE-026 (Obsidian reference) |
 | CR-006 | 2026-12-29 | Implement the first production-ready Wezut app and backend. Prioritize people, Order workflows and AI-assisted business configuration. | Product and release | In task | [business-suite open decisions](<business-suite open decisions.md>) BS-DEC-035 | NOTE-027 Wezut first release (Obsidian reference) |
+| CR-007 | 2026-12-30 | Make backend the central platform repository and keep Wezut and other channel clients in independent repositories. | Architecture | In task | [business-suite open decisions](<business-suite open decisions.md>) BS-DEC-036 | NOTE-028 Shared platform repository (Obsidian reference) |
 
 ## Writing a useful request
 - **Where:** screen or step, for example "Pipeline card" or "Releasing an Order".

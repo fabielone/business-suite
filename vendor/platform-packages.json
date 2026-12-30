@@ -1,0 +1,15 @@
+{
+  "apiVersion": "v2",
+  "packages": {
+    "@suite/core": {
+      "version": "0.0.1",
+      "filename": "suite-core-0.0.1.tgz",
+      "integrity": "sha512-rEK0tG5OvHaAeDWgcgWocgsG2Yp4J6RT3EhZ/fVcXuGL0H9XO82uKVC7rX2SsZysEc5U7SuLKehd5U670Wq5kw=="
+    },
+    "@suite/sdk": {
+      "version": "0.0.1",
+      "filename": "suite-sdk-0.0.1.tgz",
+      "integrity": "sha512-TgM1f69oGsebSkY/mSniBT0Aw5bYXV5yt7z7Rw42lQgwKPgoLC4y8rbUJNbHKyk+YFCXLXRWF++nXxuJnmFydA=="
+    }
+  }
+}

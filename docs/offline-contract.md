@@ -1,6 +1,6 @@
 # Offline contract — NOTE-008 / NOTE-009
 
-This is the developer handoff for the current local prototype. The product direction is offline first with web and native clients. The implemented offline slice supports missing-receipt expense capture and job completion; it does not make the whole suite work offline or provide real sign-in yet.
+This handoff describes the Work and Money prototype at `/v1`. The [operations browser](first-release.md) uses a separate encrypted vault and the platform SDK at `/v2`. Both keep pending intent separate from confirmed records. The product direction is offline first with web and native clients. The implemented offline slice supports missing-receipt expense capture and job completion; it does not make the whole suite work offline or provide real sign-in yet.
 
 ## Files and ownership boundaries
 
@@ -16,9 +16,9 @@ This is the developer handoff for the current local prototype. The product direc
 | [Native adapter](../apps/mobile/src/sqliteStore.ts) | SQLite transaction and durability boundary |
 | [Native client](../apps/mobile/src/client.ts) | Explicit simulator/emulator mode, loopback API and identity namespace |
 | [Native UI](../apps/mobile/src/App.tsx) | Work, Money and Sync views; foreground/network/manual synchronization |
-| [API](../apps/api/src/app.ts) | Authentication mode, demo epoch, server authorization and command dispatch |
+| Platform API in `backend/platform/apps/api/src/app.ts` | Authentication mode, demo epoch, server authorization and command dispatch |
 
-The engine has no browser or React Native storage dependency. Native and browser/desktop clients implement the same LocalStore and Transport interfaces. Shared TypeScript DTOs are in [core](../packages/core/src/index.ts); server rules remain authoritative.
+The engine has no browser or React Native storage dependency. Native and browser/desktop clients implement the same LocalStore and Transport interfaces. The platform owns shared TypeScript types in `backend/platform/packages/core`. The [installed packages](../vendor/platform-packages.json) support local validation. Only the server can accept changes.
 
 ## State that is persisted
 
@@ -106,11 +106,10 @@ As of this NOTE-008 handoff, 16 shared-engine tests and 12 API tests pass. The e
 
 The coordinating agent also reported eight connected Chromium flows passing. Built-shell offline browser scenarios are maintained in [tests/offline](../tests/offline/offline.spec.ts); record their actual run separately. Native TypeScript/bundle checks, simulator execution, physical devices, OS termination, SQLite recovery, signing and store delivery are distinct evidence levels. This document does not claim those checks ran.
 
-Targeted commands from repository root after dependency installation:
+Targeted commands from Wezut after [installing both repositories](local-development.md#local-api-fixtures-and-integration-tests).
 
-    npm run build -w @suite/core
     npm run build -w @suite/offline
     npm test -w @suite/offline
-    npm test -w @suite/api
+    npm --prefix ../backend/platform test
 
 Before real-data use, complete authenticated client provisioning, secure local storage and lifecycle policy, a repair/export flow for malformed local data, real database concurrency checks, native persistence checks, and local-schema/update recovery. Keep the exact command allowlist narrow when adding features; online authority does not automatically authorize an offline intent.

@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-29T09:07:36.756Z",
+  "exportedAt": "2026-12-30T18:57:10.467Z",
   "sourceDirectory": "/Users/fabiel/Library/Mobile Documents/iCloud~md~obsidian/Documents/obnotes/business-suite",
   "authority": "Obsidian source notes; this directory is a portable snapshot, not an independent specification.",
   "files": [
@@ -17,7 +17,7 @@
     },
     {
       "file": "business-suite architecture.md",
-      "sha256": "bb82dc3047cb774c11055b7a051ce29b004d7d9f0f90f11820ca67ebffb6bc2d"
+      "sha256": "b1c296a8cf0634c594eda7e0267c5bb8047163ca3f7c6465339d43a3b8d96914"
     },
     {
       "file": "business-suite change log.md",
@@ -29,7 +29,7 @@
     },
     {
       "file": "business-suite change requests.md",
-      "sha256": "7b4e0e1fa6b02a553c4c53d289ea2a705bfd8d4b60d4ebc7934bb82c241fe481"
+      "sha256": "42a11643391a477085bfb1ca3d3300e900d77c8b5c0d024676dd8c2ef2f069a0"
     },
     {
       "file": "business-suite data model.md",
@@ -69,7 +69,7 @@
     },
     {
       "file": "business-suite open decisions.md",
-      "sha256": "e85ad1fd6a7fcc8fcb0670e6821d744301397552d8faff922ed3f5eb7bfa5852"
+      "sha256": "dcb803d9172168c0e450ae90d3af56fc5b0c59fb7aa3ccf7951d1b0ab296410e"
     },
     {
       "file": "business-suite open source and contributions.md",

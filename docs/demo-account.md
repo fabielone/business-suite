@@ -2,12 +2,13 @@
 
 A browser-only demo of one fictional signage company, **Brightline Signs**, with every role. All
 records are fictional, use reserved `example.com` addresses and stay in this browser's storage.
-No server, credentials or real data are involved. Production builds never fall back to it.
+Only the browser assets are served. This showcase requires no backend checkout, credentials or real data. Production builds never fall back to it.
 
 ## Start
 
 ```bash
-npm run build --workspace @suite/core --workspace @suite/offline
+npm ci
+npm run build --workspace @suite/offline
 npm run dev --workspace @suite/web -- --mode operations --port 5181
 ```
 
@@ -26,8 +27,8 @@ Saved demos from older app versions are replaced automatically (`SAMPLE_VERSION`
 | Casey  | Operations manager     | Everything except members; leads the Sales team          |
 | Priya  | Sales (collaborator)   | People, pipeline, orders and prices; no money            |
 | Rosa   | Bookkeeper (finance)   | Money review and payments; everyone's hours              |
-| Sam    | Production lead        | All production work and hours, no prices                 |
-| Alex   | Installer (production) | Only their own jobs, tasks and hours; no prices or money |
+| Sam    | Production lead        | Supervised team work and hours, no prices                 |
+| Alex   | Installer (production) | Assignments, team queues and own hours, no prices |
 | Jordan | Designer (production)  | Same as Alex                                             |
 
 ## Data
@@ -43,8 +44,8 @@ Saved demos from older app versions are replaced automatically (`SAMPLE_VERSION`
 ## Suggested script
 
 1. **Priya**: People → Add contact (type Lead) → My work shows the automation's call-back task.
-   Pipeline → New project → Edit / move to Quote sent → Create order.
-2. **Casey**: Production → Release (manager approval with a reason) → Move to Design approved →
+   Pipeline → New project → Edit / move to Quote sent → New quote → Save quote.
+2. **Casey** records customer acceptance, then creates an order. Production → Release (manager approval with a reason) → Move to Design approved →
    Move to Fabrication. The automation assigns Sam and notifies them.
 3. **Sam**: My work → notification and the prepared task; **Take next** claims queue work.
 4. **Alex**: no Money, no prices. Time clock → Clock out, choose a job → Clock in. The running
@@ -57,11 +58,9 @@ Saved demos from older app versions are replaced automatically (`SAMPLE_VERSION`
 
 ## Time clock rules
 
-- `time.track` clocks yourself in and out; `time.review` (owner, manager, finance, lead) sees
-  everyone's hours, clocks others in or out and corrects entries with a required reason.
+- `time.track` clocks yourself in and out. Owners, managers and finance staff can review hours across the workspace. Leads can review [supervised team hours](teams.md). Corrections require a reason.
 - One running shift per person. Production workers can log time only on jobs assigned to them.
 - Punches are offline commands that keep their device time if they sync within 24 hours, may
   not be ahead of the server clock and may not overlap hours already recorded.
 - Hours only: the clock never sets pay, prices or payments.
-- Server table `suite_time_entries` (migration `005_time_entries.sql`); the runtime role needs
-  `SELECT, INSERT, UPDATE` on it (`ops/local_backend.py` grants it locally).
+- The showcase stores time entries in the browser. Server-backed time entry rules and migrations live in `backend/platform`.

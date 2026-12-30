@@ -32,4 +32,4 @@ Opening balances, orders imported as already completed, expenses, tasks, and rea
 
 ## Source
 
-`packages/core/src/operations/intake.ts` (people, companies, CSV and vCard parsing), `recordImport.ts` (projects and orders), the `*.import` cases in `commands.ts`, `apps/web/src/operations/Import.tsx` and `RecordImport.tsx`. Tests: `packages/core/test/intake.test.ts`, `record-import.test.ts`.
+Wezut owns the import previews in `apps/web/src/operations/Import.tsx` and `RecordImport.tsx`. The [backend platform](local-development.md#repositories) owns the parsers and import commands in `platform/packages/core/src/operations/{intake,recordImport,commands}.ts`, with tests in `platform/packages/core/test/{intake,record-import}.test.ts`. The client uses the same parsers through its pinned `@suite/core` package.

@@ -4,8 +4,11 @@ Historical NOTE-007 contract. NOTE-008 supersedes delivery and client-storage as
 
 Engineering defaults for the first local slice, not a finalized complete product specification.
 
-## Structure
-npm workspaces: `apps/web` (`@suite/web`, React/Vite), `apps/api` (`@suite/api`, Fastify/TypeScript), `packages/core` (`@suite/core`, shared domain helpers). PostgreSQL migrations in `db/migrations`. Root owns dependency installation and lockfile. TypeScript 5.9.x initially for compatibility, Node 22.12+ recommended (current environment 25.5). No changes to existing portfolio backend.
+## Repository boundary after NOTE-028
+
+Wezut contains `apps/web`, `apps/mobile`, `apps/desktop` and `packages/offline`. The [platform repository](local-development.md#repositories) owns `platform/apps/api`, `platform/packages/core`, `platform/packages/sdk` and `platform/db/migrations`. Each repository owns its own dependency lockfile. Wezut consumes pinned builds of `@suite/core` and `@suite/sdk`. The source for business rules stays in the platform.
+
+The initial contract below describes the Work and Money API at `/v1`. The [operations browser](first-release.md) uses the SDK's `/v2` API for authenticated business commands. Each channel sends requests to the same business rules and receives its authorized view.
 
 ## First slice and common HTTP contract
 Base `/v1` on API, web accesses `/api/v1` through Vite proxy (API port 4310; web port 5178, both 127.0.0.1). JSON uses camelCase. Money is integer MXN centavos; multi-currency conversion is deferred. UUIDs are opaque.

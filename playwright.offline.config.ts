@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { platformDirectory } from './scripts/platform.mjs';
 export default defineConfig({
   testDir: './tests/offline',
   workers: 1,
@@ -8,7 +9,8 @@ export default defineConfig({
   use: { baseURL: 'http://127.0.0.1:5178', browserName: 'chromium', trace: 'retain-on-failure' },
   webServer: [
     {
-      command: 'npm run dev:demo --workspace @suite/api',
+      command: 'npm run demo',
+      cwd: platformDirectory('demo'),
       url: 'http://127.0.0.1:4310/healthz',
       timeout: 30000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },

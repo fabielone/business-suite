@@ -1,6 +1,8 @@
 # Verification records
 
-The initial NOTE-007 record below is historical. See the NOTE-008 offline/native section later in this file for the current extension; its evidence supersedes earlier no-offline/no-native assumptions.
+**Reading the historical evidence after NOTE-028.** Paths and commands below refer to their original revisions. The [current repository map](source-map.md) places the API, business rules, schema, server tests and deployment tools in `backend/platform`. Use the [current test instructions](local-development.md) to repeat checks. These past results do not certify a new deployment.
+
+NOTE-008 added offline and native foundations after NOTE-007. Both records describe the implementation at their respective dates.
 
 ## NOTE-007 initial foundation
 

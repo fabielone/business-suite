@@ -1,12 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { platformDirectory } from './platform.mjs';
 
-const build = spawnSync(
-  'npm',
-  ['run', 'build', '--workspace', '@suite/core', '--workspace', '@suite/offline'],
-  {
-    stdio: 'inherit',
-  },
-);
+const platform = platformDirectory('demo');
+const build = spawnSync('npm', ['run', 'build', '--workspace', '@suite/offline'], {
+  stdio: 'inherit',
+});
 if (build.status !== 0) process.exit(build.status ?? 1);
 
 const offline = process.argv.includes('--offline');
@@ -18,7 +16,8 @@ if (offline) {
 // Explicit local fixtures only. Never call this entry point in a deployed service.
 console.log('Wezut LOCAL DEMO: fictional data, resets when stopped. No real receipts or payments.');
 const children = [
-  spawn('npm', ['run', 'dev:demo', '--workspace', '@suite/api'], {
+  spawn('npm', ['run', 'demo'], {
+    cwd: platform,
     stdio: 'inherit',
     env: process.env,
     detached: process.platform !== 'win32',

@@ -8,74 +8,14 @@ import {
   validateData,
   type SuiteData,
   type Command,
-  type Access,
-  type Workspace,
 } from '@suite/core/operations';
+import { createPlatformClient, type User, type WorkspaceEntry } from '@suite/sdk';
 
-export type User = { id: string; email: string; name: string };
-export type WorkspaceEntry = {
-  workspace: Workspace;
-  role: string;
-  memberId?: string | null;
-  grants: Access[];
-};
-export class RequestError extends Error {
-  constructor(
-    public status: number,
-    public code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-let currentAccount: string | undefined;
-export function bindAccount(id?: string) {
-  currentAccount = id;
-}
+export { RequestError, type User, type WorkspaceEntry } from '@suite/sdk';
+
 export const API = import.meta.env.VITE_SUITE_API_BASE || '/sharedapi';
-export async function api<T>(path: string, body?: unknown): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(API + '/v2' + path, {
-      method: body === undefined ? 'GET' : 'POST',
-      credentials: path.startsWith('/tracking/') ? 'omit' : 'include',
-      cache: 'no-store',
-      referrerPolicy: 'no-referrer',
-      headers: {
-        Accept: 'application/json',
-        ...(currentAccount && (path.startsWith('/workspaces') || path.startsWith('/invitations'))
-          ? { 'X-Wezut-Account': currentAccount }
-          : {}),
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(20000),
-    });
-  } catch {
-    throw new RequestError(
-      0,
-      'NETWORK',
-      'Cannot reach the shared server. Your form is still here. Check your connection and retry.',
-    );
-  }
-  let result: any;
-  try {
-    result = await response.json();
-  } catch {
-    throw new RequestError(
-      response.status,
-      'SERVER_UNAVAILABLE',
-      'The workspace service is unavailable. Check your connection or contact the administrator.',
-    );
-  }
-  if (!response.ok)
-    throw new RequestError(
-      response.status,
-      result?.error?.code ?? 'REQUEST_FAILED',
-      result?.error?.message ?? 'The request could not be completed.',
-    );
-  return result as T;
-}
+export const { request: api, bindAccount } = createPlatformClient({ baseUrl: API });
+
 const database = () =>
   new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('business-suite-operations-v1', 1);

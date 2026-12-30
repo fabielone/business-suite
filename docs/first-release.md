@@ -1,4 +1,4 @@
-# Wezut browser and API release candidate
+# Wezut browser release candidate
 
 NOTE-027 implements [the first release design](<requirements/business-suite modules and workflows.md#first-release-design-bs-dec-035>) for review. Use fictional records until the [launch checks](<requirements/business-suite launch readiness.md>) are closed. There is no deployment, DNS change, data transfer or billing activation in this change.
 
@@ -17,7 +17,7 @@ Start the fictional demo with [the demo launcher](demo-account.md). Use the sign
 
 ## Build and test
 
-Use the supported Node versions in the root manifest. Run from the repository root.
+Run these commands in the Wezut repository. The client-only build and role-switching showcase use the pinned core and SDK archives in [the package manifest](../vendor/platform-packages.json).
 
 ```sh
 npm ci
@@ -26,22 +26,31 @@ npm run format:check
 npm test
 npm run build:release
 npx playwright install chromium
-npm run test:release
 npm run test:demo
+```
+
+The release build writes the browser app to `apps/web/dist-operations`. The ordinary `npm run build` keeps the setup-only browser entry. The SDK expects a same-origin `/sharedapi` gateway by default. Strip that prefix before Fastify. Set `VITE_SUITE_API_BASE` at build time to change it. The SDK adds `/v2`. Serve static files over HTTPS from a trusted origin per environment. Keep third-party scripts and credentials out of the browser bundle. Disallow framing and caching of API responses.
+
+## Test with the platform API
+
+Prepare a compatible [backend checkout](local-development.md#repositories) alongside Wezut. Run the following in Wezut after building the browser.
+
+```sh
+npm --prefix ../backend/platform ci
+npm --prefix ../backend/platform run build
+npm --prefix ../backend/platform test
+npm run test:release
 npm run test:e2e
 npm run test:offline
 ```
 
-The release build writes the API to `apps/api/dist` and the browser app to `apps/web/dist-operations`. The ordinary `npm run build` keeps the setup-only browser entry. The standalone browser build expects a same-origin `/sharedapi` gateway. Strip that prefix before Fastify. To change it, set `VITE_SUITE_API_BASE` at build time. Use a separate trusted origin per environment. Serve the static shell over HTTPS with a same-origin content security policy, no framing, no third-party scripts and no cache for API calls. Never put credentials in a Vite variable.
-
-The release browser test starts ephemeral loopback services on ports 5194–5196. It uses signed test JWTs, a stand-in password issuer, real Fastify routes and PGlite. It exercises account linkage, guest tracking and revocation, encrypted capture, offline reload, a changed login in another tab and replay under the original identity. No real users or provider requests are involved. Set `WEZUT_CAPTURE=1` to regenerate the two fictional screenshots under `artifacts/`. Run [the separate real PostgreSQL suite](../tests/postgres/README.md) on a fresh disposable database for concurrent writes, forced row security and deployment grants.
+The platform build writes its API to `backend/platform/apps/api/dist`. The release test starts the Wezut preview on loopback port 5194 and the platform's temporary sign-in service and API on ports 5195 and 5196. It uses signed test JWTs, real Fastify routes and PGlite. It exercises account linkage, guest tracking and revocation, encrypted capture, offline reload, a changed login in another tab and replay under the original identity. No real users or external model calls are involved. Set `WEZUT_CAPTURE=1` to regenerate the two fictional screenshots under `artifacts/`. Follow `backend/platform/tests/postgres/README.md` for separate concurrency and tenant-isolation checks on disposable PostgreSQL.
 
 ## Release boundaries
 
-- Keep WIP, staging and production isolated. Each needs separate identity and business databases, secrets, uploads, backups and outbound integrations. Use generated fixtures with realistic volumes in staging. Do not clone live data. Keep auto-deployment off for review branches. The [Oracle staging files](../ops/oracle-staging/README.md) are based on the private-network recipe from PR #4, revision `22d634e`. They do not expose a public route or enroll users.
-- Apply versioned migrations through 006 as the schema owner in the intended environment. Apply [runtime grants](../ops/oracle-staging/grants.sql) separately. Start the API with a restricted non-owner login. Startup checks the migration file checksums, role, required tracking grants and forced row security. Existing workspace accounts start **unlinked**. Owners must explicitly confirm staff links before assigned work and punches are available. Backups do not transfer access grants or tracking links.
-- For browser sessions, configure `DATABASE_URL`, `AUTH_ISSUER`, `AUTH_AUDIENCE`, `AUTH_JWT_SECRET`, `SUITE_AUTH_INTERNAL_URL`, exact `API_ALLOWED_ORIGINS` and a cookie path that includes the public API prefix. Keep secure cookies enabled. Only trust explicit gateway proxy addresses. The GoTrue administrator role must match the activation service. Keep public sign-up closed. A JWKS-only setup can verify bearer tokens but cannot activate accounts or seal these browser sessions.
-- The English and Spanish rule helper works without a model. For optional classification, set `WEZUT_OPENAI_MODEL` and `WEZUT_OPENAI_API_KEY` on the server and provide controlled outbound access. Users opt in per draft. Only recognized workflow keywords go to the provider. The API validates the selected trigger. Deterministic code creates the task proposal. There is no model access to accounts, database queries, payments or approvals.
+- The [backend repository](https://github.com/fabielone/backend) owns API deployment, migrations, grants and environment configuration. Keep WIP, staging and production isolated. Use fictional test data and keep automatic deployment off for review branches. See `platform/ops/oracle-staging/README.md` in that repository for the private staging recipe.
+- Existing workspace accounts start **unlinked** after migration 006. Owners must confirm staff links before assigned work and punches are available. Workspace backups do not transfer access grants or tracking links.
+- The English and Spanish rule helper works locally in the demo. Optional model classification is configured on the platform. Users opt in per draft. Only recognized workflow keywords go to the provider. The API validates the selected trigger and ordinary application code builds the proposal. The model cannot query the database, approve changes or record payments.
 - Enabling offline access creates a passphrase-encrypted snapshot on that device. Treat offline permissions as last known. A server cannot erase an already downloaded copy from a disconnected device. Lock the device and sign out online before transferring it. Pending work needs server acceptance. Quote, job claim, handover and acceptance commands require a connection. Resolve conflicts explicitly. Never erase a device vault or reset a queue to recover from an authorization change.
 
 ## Before real customers

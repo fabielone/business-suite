@@ -1,7 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { fileURLToPath } from 'node:url';
-
-const repository = fileURLToPath(new URL('../..', import.meta.url));
+import { platformDirectory } from '../../scripts/platform.mjs';
 
 export default defineConfig({
   testDir: '.',
@@ -13,8 +11,8 @@ export default defineConfig({
   reporter: 'list',
   outputDir: '../../test-results/desktop',
   webServer: {
-    command: 'node --import tsx tests/desktop/server.ts',
-    cwd: repository,
+    command: 'npm run test:serve:desktop',
+    cwd: platformDirectory('test:serve:desktop'),
     url: 'http://127.0.0.1:4310/healthz',
     reuseExistingServer: false,
     timeout: 30_000,
